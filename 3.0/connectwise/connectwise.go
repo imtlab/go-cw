@@ -12,12 +12,12 @@ import (
 //Site is a stuct containing the URL of the site and the API authorization token in the format that CW expects it.
 type Site struct {
 	Site           string
-	AuthAPIKey     string //Preferable authentication method
-	CompanyName    string //Used for user impersonation, but collected for API key as well so it can be accessed publicly later on if required
+	AuthAPIKey     string // Preferable authentication method
+	CompanyName    string // Used for user impersonation, but collected for API key as well so it can be accessed publicly later on if required
 	AuthUsername   string // User for user impersonation
-	AuthMemberHash string //Used for user impersonation
+	AuthMemberHash string // Used for user impersonation
 	ClientID       string // Required as of 2019.02 https://developer.connectwise.com/ClientID
-
+	Version        string // Optional API versioning string, e.g., 2019.5
 }
 
 //Count is a struct used for unmarshalling JSON data when using the Count endpoints in Connectwise (eg: counting number of companies)
@@ -26,20 +26,19 @@ type Count struct {
 }
 
 //NewSite returns a pointer to a ConnectwiseSite struct with the site and auth string available for use in API requests
-func NewSite(site, publicKey, privateKey, company, clientID string) *Site {
+func NewSite(site, publicKey, privateKey, company, clientID, version string) *Site {
 	//The auth string must be formatted in this way when used in requests to the API
 	authString := fmt.Sprintf("%s+%s:%s", company, publicKey, privateKey)
 	authString = base64.StdEncoding.EncodeToString([]byte(authString))
 	authString = fmt.Sprintf("Basic %s", authString)
 
-	cwSite := Site{Site: site, AuthAPIKey: authString, CompanyName: company, ClientID: clientID}
+	cwSite := Site{Site: site, AuthAPIKey: authString, CompanyName: company, ClientID: clientID, Version: version}
 
 	return &cwSite
 }
 
 //NewSiteUserImpersonation is similar to NewSite but is used for user impersonation and instead of an API key takes the username and password
-func NewSiteUserImpersonation(site, username, password, company, clientID string) (*Site, error) {
-
+func NewSiteUserImpersonation(site, username, password, company, clientID, version string) (*Site, error) {
 	//We must retrieve a user hash which is good for 4 hours
 	authBaseURL := strings.TrimSuffix(site, "/apis/3.0")
 	authURL, err := url.Parse(authBaseURL)
@@ -83,7 +82,7 @@ func NewSiteUserImpersonation(site, username, password, company, clientID string
 		return nil, fmt.Errorf("could not authenticate with connectwise as %s: connectwise response body is %s", username, string(body))
 	}
 
-	cwSite := Site{Site: site, AuthUsername: username, AuthMemberHash: string(body), CompanyName: company, ClientID: clientID}
+	cwSite := Site{Site: site, AuthUsername: username, AuthMemberHash: string(body), CompanyName: company, ClientID: clientID, Version: version}
 
 	return &cwSite, nil
 }

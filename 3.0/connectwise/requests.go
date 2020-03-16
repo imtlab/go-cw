@@ -88,12 +88,20 @@ func (req *Request) Do() error {
 		httpreq.AddCookie(&cookieMemberHash)
 		httpreq.AddCookie(&cookieMemberID)
 	}
+
+	// Add optional Accept header
+	if 0 != len(req.CW.Version) {
+		//	Accept: application/vnd.connectwise.com+json; version=2019.5
+		httpreq.Header.Set("Accept", "application/vnd.connectwise.com+json; version=" + req.CW.Version)
+	}
+
 	httpreq.Header.Set("clientId", req.CW.ClientID)
 	httpreq.Header.Set("Content-Type", "application/json")
 	resp, err := client.Do(httpreq)
 	if err != nil {
 		return fmt.Errorf("could not perform http %s request: %s", req.Method, err)
 	}
+//	fmt.Printf("@@@ full url = %v\n", cwurl)//DEBUG
 	req.Body, err = getHTTPResponseBody(resp)
 	if err != nil {
 		return fmt.Errorf("failed to get http response body: %s", err)

@@ -674,7 +674,7 @@ func (cw *Site) AssignTicketToTeam(ticketID, teamID int) (*Ticket, error) {
 
 	patchBody, err := json.Marshal(patches)
 	if err != nil {
-		return nil, fmt.Errorf("could not marhsal patch json to byte slice: %s", err)
+		return nil, fmt.Errorf("could not marshal patch json to byte slice: %s", err)
 	}
 
 	req := cw.NewRequest(fmt.Sprintf("/service/tickets/%d", ticketID), "PATCH", patchBody)
@@ -786,7 +786,7 @@ func (cw *Site) AssignTicketToCompany(ticketID, companyID int) (*Ticket, error) 
 
 	patchBody, err := json.Marshal(patches)
 	if err != nil {
-		return nil, fmt.Errorf("could not marhsal patch json to byte slice: %s", err)
+		return nil, fmt.Errorf("could not marshal patch json to byte slice: %s", err)
 	}
 
 	req := cw.NewRequest(fmt.Sprintf("/service/tickets/%d", ticketID), "PATCH", patchBody)
@@ -815,7 +815,7 @@ func (cw *Site) AssignTicketToSite(ticketID, siteID int) (*Ticket, error) {
 
 	patchBody, err := json.Marshal(patches)
 	if err != nil {
-		return nil, fmt.Errorf("could not marhsal patch json to byte slice: %s", err)
+		return nil, fmt.Errorf("could not marshal patch json to byte slice: %s", err)
 	}
 
 	req := cw.NewRequest(fmt.Sprintf("/service/tickets/%d", ticketID), "PATCH", patchBody)
@@ -863,7 +863,7 @@ func (cw *Site) SetTicketStatus(ticketID, statusID int) (*Ticket, error) {
 
 	patchBody, err := json.Marshal(patches)
 	if err != nil {
-		return nil, fmt.Errorf("could not marhsal patch json to byte slice: %s", err)
+		return nil, fmt.Errorf("could not marshal patch json to byte slice: %s", err)
 	}
 
 	req := cw.NewRequest(fmt.Sprintf("/service/tickets/%d", ticketID), "PATCH", patchBody)

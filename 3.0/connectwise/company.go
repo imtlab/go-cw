@@ -6,9 +6,188 @@ import (
 	"time"
 )
 
+// preliminary objects referenced in Company, CompanySite, Contacts
+type TCompanyType struct {
+	ID		int32	`json:"id"`		//	integer($int32)
+	Name	string	`json:"name"`	//	string		//	Max length: 50;
+	//	There are many more fields, but the above is all we need for now.
+}
+type tCompanyTypeReference struct {
+	ID		int32	`json:"id"`
+	Name	string	`json:"name"`
+	Info	struct {
+		TypeHref	string	`json:"type_href"`
+	} `json:"_info"`
+}
+
+type TMarketDescription struct {
+	ID		int32	`json:"id"`		//	id		integer($int32)
+	Name	string	`json:"name"`	//	name*	string		Max length: 50;
+									//	_info	{...}
+}
+type tMarketDescriptionReference struct {
+	ID		int32	`json:"id"`		//	id		integer($int32)
+	Name	string	`json:"name"`	//	name*	string			//	Max length: 50;
+	Info	struct {				//	_info	{...}
+		MarketHref	string	`json:"Market_href"`
+	} `json:"_info"`
+}
+
+type TUserDefinedField struct {
+	ID		int32	`json:"id"`			//	integer($int32)					//	Id of the custom user defined field
+	PodID	int32	`json:"podId"`		//	integer($int32) nullable: true	//	Id of the Pod where the custom field will be placed
+	Caption	string	`json:"caption"`	//	Field caption Max length: 25;
+	//	There are many more fields, but the above is all we need for now.
+}
+
+type TCustomFieldValue struct {
+	ID					int32	`json:"id"`					//	id					integer($int32)	//	nullable: true
+	Caption				string	`json:"caption"`			//	caption				string
+	Type				string	`json:"type"`				//	type				string			//	nullable: true	Enum:[ TextArea, Button, Currency, Date, Hyperlink, IPAddress, Checkbox, Number, Percent, Text, Password ]
+	EntryMethod			string	`json:"entryMethod"`		//	entryMethod			string			//	nullable: true	Enum:[ Date, EntryField, List, Option ]
+	NumberOfDecimals	int32	`json:"numberOfDecimals"`	//	numberOfDecimals	integer($int32)	//	nullable: true
+	Value				string	`json:"value"`				//	value	{...}
+}
+
+type TCommunicationType struct {
+	ID			int32	`json:"id"`				//	id				integer($int32)
+	Description	string	`json:"name"`			//	description*	string
+	DefaultFlag	bool	`json:"defaultFlag"`	//	defaultFlag		boolean		nullable: true
+	//	There are many more fields, but the above is all we need for now.
+	/*
+	//	At least one flag is required to be true -- phone, fax, or email
+	phoneFlag		boolean		nullable: true
+	faxFlag			boolean		nullable: true
+	emailFlag		boolean		nullable: true
+	//	Exchange Xref required if phone or fax
+	exchangeXref	string		Max length: 50;
+	iphoneXref*		string		Max length: 50;
+	androidXref*	string		Max length: 50;
+	//	Google Xref required if phone or fax
+	googleXref		string		Max length: 50;
+	_info			{...}
+	*/
+}
+type tCommunicationTypeReference struct {
+	ID		int32	`json:"id"`		//	id		integer($int32)	nullable: true
+	Name	string	`json:"name"`	//	name	string
+/*	Info	struct {				//	_info	{...}
+	} `json:"_info"`
+*/
+}
+
+/*	This is the struct as it appears in the CommunicationItems array.
+	The ContactCommunication struct used by /company/contacts/{parentId}/communications is slightly different.
+*/
+type TContactCommunicationItem struct {
+	ID					int32						`json:"id"`						//	id					integer($int32)
+	Type				tCommunicationTypeReference	`json:"type"`					//	type				CommunicationTypeReference
+	Value				string						`json:"value"`					//	value				string
+	Extension			string						`json:"extension,omitempty"`	//	extension			string
+	DefaultFlag			bool						`json:"defaultFlag"`			//	defaultFlag			boolean	nullable: true
+	Domain				string						`json:"domain,omitempty"`		//	domain				string
+	CommunicationType	string						`json:"communicationType"`		//	communicationType	string	nullable: true	Enum:[ Email, Fax, Phone ]
+/*	Info				struct {													//	_info	{...}
+	} `json:"_info"`
+*/
+}
+
+type TCountry struct {
+	ID		int32	`json:"id"`		//	id		integer($int32)
+	Name	string	`json:"name"`	//	name*	string			Max length: 50;
+	//	There are many more fields, but the above is all we need for now.
+	/*
+	defaultFlag				boolean			nullable: true
+	currency				CurrencyReference
+	cityCaption				string			Max length: 25;
+	stateCaption			string			Max length: 25;
+	zipCaption				string			Max length: 25;
+	zipMinimumLength		integer($int32)	nullable: true
+	dialingPrefix			string			Max length: 5;
+	addressFormat			AddressFormatReference
+	countryCode				string			Max length: 2;
+	localizationCaptionOne	string			Max length: 25;
+	localizationValueOne	string			Max length: 50;
+	_info					{...}
+	*/
+}
+type tCountryReference struct {
+	ID		int32	`json:"id"`		//	id			integer($int32)	nullable: true
+									//	identifier	string
+	Name	string	`json:"name"`	//	name		string
+	Info	struct {
+		CountryHref string `json:"country_href"`
+	} `json:"_info"`
+}
+
+type TState struct {
+	ID			int32				`json:"id"`			//	id			integer($int32)
+	Identifier	string				`json:"identifier"`	//	identifier*	string			Max length: 50;
+	Name		string				`json:"name"`		//	name*		string			Max length: 50;
+	CountryRef	tCountryReference	`json:"country"`	//	country		CountryReference
+/*	Info		struct {								//	_info		{...}
+	} `json:"_info"`
+*/
+}
+type tStateReference struct {
+	ID			int32	`json:"id"`			//	id			integer($int32) nullable: true
+	Identifier	string	`json:"identifier"`	//	identifier	string
+	Name		string	`json:"name"`		//	name		string
+/*	Info		struct {					//	_info		{...}
+	} `json:"_info"`
+*/
+}
+
+type TContactDepartment struct {
+	ID		int32	`json:"id"`		//	id		integer($int32)	
+	Name	string	`json:"name"`	//	name*	string			Max length: 30;
+/*	Info		struct {			//	_info	{...}
+	} `json:"_info"`
+*/
+}
+type tContactDepartmentReference struct {
+	ID		int32	`json:"id"`		//	id		integer($int32)	nullable: true
+	Name	string	`json:"name"`	//	name	string
+	Info	struct {				//	_info
+		DepartmentHref string `json:"department_href"`
+	} `json:"_info"`
+}
+
+type TCompanyNoteType struct {
+	ID			int32	`json:"id"`				//	id			integer($int32)
+	Identifier	string	`json:"identifier"`		//	identifier	string	Max length: 15;
+	Name		string	`json:"name"`			//	name*		string	Max length: 50;
+	DefaultFlag	bool	`json:"defaultFlag"`	//	defaultFlag	boolean	nullable: true
+	ImportFlag	bool	`json:"importFlag"`		//	importFlag	boolean	nullable: true
+/*	Info		struct {						//	_info		{...}
+	} `json:"_info"`
+*/
+}
+type tNoteTypeReference struct {
+	ID		int32	`json:"id"`		//	id		integer($int32)	nullable: true
+	Name	string	`json:"name"`	//	name	string
+/*	Info		struct {			//	_info	{...}
+	} `json:"_info"`
+*/
+}
+
+type TContactNote struct {
+	ID				int32				`json:"id"`			//	id			integer($int32)
+	ContactId		int32				`json:"contactId"`	//	contactId	integer($int32)	nullable: true
+	Text			string				`json:"text"`		//	text*		string
+	Type			tNoteTypeReference	`json:"type"`		//	type		NoteTypeReference
+	Flagged			bool				`json:"flagged"`	//	flagged		boolean			nullable: true
+	EnteredBy		string				`json:"enteredBy"`	//	enteredBy	string
+	CustomFields	[]TCustomFieldValue	`json:"customFields"`
+/*	Info			struct {								//	_info		{...}
+	} `json:"_info"`
+*/
+}
+
+
 //Company is a struct to hold the unmarshaled JSON data when making a call to the Company API
 type Company struct {
-	ID         int    `json:"id"`
+	ID         int32  `json:"id"`
 	Identifier string `json:"identifier"`
 	Name       string `json:"name"`
 	Status     struct {
@@ -19,16 +198,11 @@ type Company struct {
 		} `json:"_info"`
 	} `json:"status"`
 	AddressLine1 string `json:"addressLine1"`
+	AddressLine2 string `json:"addressLine2"`
 	City         string `json:"city"`
 	State        string `json:"state"`
 	Zip          string `json:"zip"`
-	Country      struct {
-		ID   int    `json:"id"`
-		Name string `json:"name"`
-		Info struct {
-			CountryHref string `json:"country_href"`
-		} `json:"_info"`
-	} `json:"country"`
+	Country	tCountryReference	`json:"country"`
 	PhoneNumber string `json:"phoneNumber"`
 	FaxNumber   string `json:"faxNumber"`
 	Website     string `json:"website"`
@@ -39,13 +213,7 @@ type Company struct {
 			LocationHref string `json:"location_href"`
 		} `json:"_info"`
 	} `json:"territory"`
-	Market struct {
-		ID   int    `json:"id"`
-		Name string `json:"name"`
-		Info struct {
-			MarketHref string `json:"Market_href"`
-		} `json:"_info"`
-	} `json:"market"`
+	Market	tMarketDescriptionReference	`json:"market"`
 	AccountNumber  string `json:"accountNumber"`
 	DefaultContact struct {
 		ID   int    `json:"id"`
@@ -56,7 +224,7 @@ type Company struct {
 	} `json:"defaultContact"`
 	DateAcquired      time.Time `json:"dateAcquired"`
 	AnnualRevenue     float64   `json:"annualRevenue"`
-	NumberOfEmployees int       `json:"numberOfEmployees"`
+	NumberOfEmployees int32     `json:"numberOfEmployees"`
 	TimeZoneSetup     struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
@@ -84,21 +252,8 @@ type Company struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
 	} `json:"billingTerms"`
-	BillToCompany struct {
-		ID         int    `json:"id"`
-		Identifier string `json:"identifier"`
-		Name       string `json:"name"`
-		Info       struct {
-			CompanyHref string `json:"company_href"`
-		} `json:"_info"`
-	} `json:"billToCompany"`
-	BillingSite struct {
-		ID   int    `json:"id"`
-		Name string `json:"name"`
-		Info struct {
-			SiteHref string `json:"site_href"`
-		} `json:"_info"`
-	} `json:"billingSite"`
+	BillToCompany	tCompanyReference	`json:"billToCompany"`
+	BillingSite		tSiteReference		`json:"billingSite"`
 	BillingContact struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
@@ -113,7 +268,18 @@ type Company struct {
 	InvoiceToEmailAddress string `json:"invoiceToEmailAddress"`
 	DeletedFlag           bool   `json:"deletedFlag"`
 	MobileGUID            string `json:"mobileGuid"`
-	TypeIds               []int  `json:"typeIds"`
+
+//	TypeIds               []int  `json:"typeIds"`	//<<<<	Does this actually work for writing?
+													//		The CW documentation says it should be `json:"types"`
+	/*	If things blow up because of two members of different types both tagged as `json:"types"`,
+		then probably the solution is to not have these members in this Company struct, but to define
+		a CompanyPOST and CompanyGET struct each having Company as an embedded field, and with
+		Types []int a member of CompanyPOST and Types []tCompanyTypeReference a member of CompanyGET.
+	*/
+	TypeIds	[]int32					`json:"types"`	//	POST only
+	Types	[]tCompanyTypeReference	`json:"types"`	//	GET only
+	Site	tSiteReference			`json:"site,omitempty"`
+
 	Info                  struct {
 		LastUpdated        time.Time `json:"lastUpdated"`
 		UpdatedBy          string    `json:"updatedBy"`
@@ -133,14 +299,16 @@ type Company struct {
 		ReportsHref        string    `json:"reports_href"`
 		NotesHref          string    `json:"notes_href"`
 	} `json:"_info"`
-	CustomFields []struct {
-		ID               int    `json:"id"`
-		Caption          string `json:"caption"`
-		Type             string `json:"type"`
-		EntryMethod      string `json:"entryMethod"`
-		NumberOfDecimals int    `json:"numberOfDecimals"`
-		Value            string `json:"value"`
-	} `json:"customFields"`
+	CustomFields	[]TCustomFieldValue	`json:"customFields"`
+}
+type tCompanyReference struct {
+	ID			int32	`json:"id"`			//	id			integer($int32)	nullable: true
+	Identifier	string	`json:"identifier"`	//	identifier	string
+	Name		string	`json:"name"`		//	name		string
+	Info		struct {					//	_info
+		CompanyHref	string	`json:"company_href"`
+		MobileGUID	string	`json:"mobileGuid,omitempty"`
+	} `json:"_info"`
 }
 
 type CompanyStatus struct {
@@ -161,14 +329,7 @@ type CompanyStatus struct {
 
 type CompanyTeamMember struct {
 	ID      int `json:"id"`
-	Company struct {
-		ID         int    `json:"id"`
-		Identifier string `json:"identifier"`
-		Name       string `json:"name"`
-		Info       struct {
-			CompanyHref string `json:"company_href"`
-		} `json:"_info"`
-	} `json:"company"`
+	Company	tCompanyReference	`json:"company"`
 	TeamRole struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
@@ -198,19 +359,15 @@ type CompanyTeamMember struct {
 }
 
 type CompanySite struct {
-	ID           int    `json:"id"`
+	ID           int32  `json:"id"`
 	Name         string `json:"name"`
 	AddressLine1 string `json:"addressLine1"`
+	AddressLine2 string `json:"addressLine2"`
 	City         string `json:"city"`
-	State        string `json:"state"`
+//	State        string `json:"state"`	//	this does not appear in the JSON.  It has stateReference struct instead.
+	State	tStateReference		`json:"state"`
 	Zip          string `json:"zip"`
-	Country      struct {
-		ID   int    `json:"id"`
-		Name string `json:"name"`
-		Info struct {
-			CountryHref string `json:"country_href"`
-		} `json:"_info"`
-	} `json:"country"`
+	Country	tCountryReference	`json:"country"`
 	AddressFormat        string  `json:"addressFormat"`
 	PhoneNumber          string  `json:"phoneNumber"`
 	FaxNumber            string  `json:"faxNumber"`
@@ -229,15 +386,7 @@ type CompanySite struct {
 			TimeZoneSetupHref string `json:"timeZoneSetup_href"`
 		} `json:"_info"`
 	} `json:"timeZone"`
-	Company struct {
-		ID         int    `json:"id"`
-		Identifier string `json:"identifier"`
-		Name       string `json:"name"`
-		Info       struct {
-			CompanyHref string `json:"company_href"`
-			MobileGUID  string `json:"mobileGuid"`
-		} `json:"_info"`
-	} `json:"company"`
+	Company	tCompanyReference	`json:"company"`
 	Info struct {
 		LastUpdated time.Time `json:"lastUpdated"`
 		UpdatedBy   string    `json:"updatedBy"`
@@ -251,29 +400,23 @@ type CompanySite struct {
 			CalendarHref string `json:"calendar_href"`
 		} `json:"_info"`
 	} `json:"calendar,omitempty"`
+	CustomFields	[]TCustomFieldValue	`json:"customFields"`
+}
+type tSiteReference struct {
+	ID		int32	`json:"id"`		//	id		integer($int32)	nullable: true
+	Name	string	`json:"name"`	//	name	string
+	Info	struct {				//	_info
+		SiteHref	string	`json:"site_href"`
+		MobileGUID	string	`json:"mobileGuid,omitempty"`
+	} `json:"_info"`
 }
 
 type Contact struct {
-	ID        int    `json:"id"`
+	ID        int32  `json:"id"`
 	FirstName string `json:"firstName"`
 	LastName  string `json:"lastName,omitempty"`
-	Company   struct {
-		ID         int    `json:"id"`
-		Identifier string `json:"identifier"`
-		Name       string `json:"name"`
-		Info       struct {
-			CompanyHref string `json:"company_href"`
-			MobileGUID  string `json:"mobileGuid"`
-		} `json:"_info"`
-	} `json:"company"`
-	Site struct {
-		ID   int    `json:"id"`
-		Name string `json:"name"`
-		Info struct {
-			SiteHref   string `json:"site_href"`
-			MobileGUID string `json:"mobileGuid"`
-		} `json:"_info"`
-	} `json:"site,omitempty"`
+	Company	tCompanyReference	`json:"company"`
+	Site	tSiteReference		`json:"site,omitempty"`
 	InactiveFlag           bool   `json:"inactiveFlag"`
 	Title                  string `json:"title,omitempty"`
 	MarriedFlag            bool   `json:"marriedFlag"`
@@ -284,18 +427,8 @@ type Contact struct {
 	MobileGUID             string `json:"mobileGuid"`
 	DefaultBillingFlag     bool   `json:"defaultBillingFlag"`
 	DefaultFlag            bool   `json:"defaultFlag"`
-	CommunicationItems     []struct {
-		ID   int `json:"id"`
-		Type struct {
-			ID   int    `json:"id"`
-			Name string `json:"name"`
-		} `json:"type"`
-		Value             string `json:"value"`
-		Extension         string `json:"extension,omitempty"`
-		DefaultFlag       bool   `json:"defaultFlag"`
-		CommunicationType string `json:"communicationType"`
-	} `json:"communicationItems,omitempty"`
-	TypeIds []interface{} `json:"typeIds"`
+	CommunicationItems	[]TContactCommunicationItem	`json:"communicationItems,omitempty"`
+	TypeIds []interface{} `json:"typeIds"`					//<<<<	same situation as in the Company struct?
 	Info    struct {
 		LastUpdated        string `json:"lastUpdated"`
 		UpdatedBy          string `json:"updatedBy"`
@@ -315,13 +448,7 @@ type Contact struct {
 	City         string `json:"city,omitempty"`
 	State        string `json:"state,omitempty"`
 	Zip          string `json:"zip,omitempty"`
-	Department   struct {
-		ID   int    `json:"id"`
-		Name string `json:"name"`
-		Info struct {
-			DepartmentHref string `json:"department_href"`
-		} `json:"_info"`
-	} `json:"department,omitempty"`
+	Department	tContactDepartmentReference	`json:"department,omitempty"`
 	RelationshipOverride string `json:"relationshipOverride,omitempty"`
 	School               string `json:"school,omitempty"`
 	NickName             string `json:"nickName,omitempty"`
@@ -334,6 +461,7 @@ type Contact struct {
 		} `json:"_info"`
 	} `json:"relationship,omitempty"`
 	Gender string `json:"gender,omitempty"`
+	CustomFields	[]TCustomFieldValue	`json:"customFields"`
 }
 
 type ContactCommunication struct {
@@ -353,6 +481,7 @@ type ContactCommunication struct {
 		ContactMobileGUID string    `json:"contactMobileGuid"`
 	} `json:"_info"`
 }
+
 
 //CompanyCount returns the number of companies in ConnectWise
 func (cw *Site) CompanyCount() (int, error) {
@@ -382,7 +511,7 @@ func (cw *Site) GetCompanyByName(companyName string) (*Company, error) {
 		return nil, fmt.Errorf("request failed for %s: %s", req.RestAction, err)
 	}
 
-	fmt.Println(string(req.Body))
+//	fmt.Println(string(req.Body))	//	DEBUG
 
 	co := &[]Company{}
 	err = json.Unmarshal(req.Body, co)
@@ -390,7 +519,7 @@ func (cw *Site) GetCompanyByName(companyName string) (*Company, error) {
 		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
 	}
 	if len(*co) == 0 {
-		return nil, fmt.Errorf("connectsise returned no results for %s", companyName)
+		return nil, fmt.Errorf("connectwise returned no results for %s", companyName)
 	}
 
 	//This endpoint always returns a JSON array, but given the condition we apply, we can safely just return the first and only item in the array
@@ -415,7 +544,7 @@ func (cw *Site) GetCompanyByIdentifier(companyIdentifier string) (*Company, erro
 		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
 	}
 	if len(*co) == 0 {
-		return nil, fmt.Errorf("connectsise returned no results for %s", companyIdentifier)
+		return nil, fmt.Errorf("connectwise returned no results for %s", companyIdentifier)
 	}
 
 	//This endpoint always returns a JSON array, but given the condition we apply, we can safely just return the first and only item in the array
@@ -424,12 +553,14 @@ func (cw *Site) GetCompanyByIdentifier(companyIdentifier string) (*Company, erro
 
 //GetCompanyByID expects the Connectwise Company ID and returns a pointer to a Company
 //Does not return a slice like GetCompanyByName as the ID will only ever have one match
-func (cw *Site) GetCompanyByID(companyID int) (*Company, error) {
+func (cw *Site) GetCompanyByID(companyID int32) (*Company, error) {
 	req := cw.NewRequest(fmt.Sprintf("/company/companies/%d", companyID), "GET", nil)
 	err := req.Do()
 	if err != nil {
 		return nil, fmt.Errorf("request failed for %s: %s", req.RestAction, err)
 	}
+
+	fmt.Println(string(req.Body))	//	DEBUG
 
 	co := &Company{}
 	err = json.Unmarshal(req.Body, co)
@@ -495,6 +626,8 @@ func (cw *Site) GetContactByID(contactID int) (*Contact, error) {
 	if err != nil {
 		return nil, fmt.Errorf("request failed for %s: %s", req.RestAction, err)
 	}
+
+	fmt.Println(string(req.Body))	//	DEBUG
 
 	contact := &Contact{}
 	err = json.Unmarshal(req.Body, contact)
@@ -588,7 +721,7 @@ func (cw *Site) SearchCompanyByName(name string) (*[]Company, error) {
 	req := cw.NewRequest("/company/companies", "GET", nil)
 	req.URLValues.Add("conditions", "name contains \""+name+"\"")
 	req.URLValues.Add("pageSize", "40")
-	req.URLValues.Add("fields", "name")
+	req.URLValues.Add("fields", "id,name")	//	WARNING: there can be no space after the comma separating field names!
 	err := req.Do()
 	if err != nil {
 		return nil, fmt.Errorf("request failed for %s: %s", req.RestAction, err)
@@ -602,3 +735,535 @@ func (cw *Site) SearchCompanyByName(name string) (*[]Company, error) {
 
 	return companies, nil
 }
+
+
+/*	ADDENDUM TY @ IMT 2020-02-23
+	Functions:
+		GetCompaniesByConditions
+		GetCompanySitesByCompanyIDAndConditions
+		GetContactsByConditions
+		GetMarketDescriptionsByConditions			<<
+		GetCompanySiteByCompanyAndSiteIDs
+		NewCompany
+		NewCompanySite
+		PatchCompany
+		PatchCompanySite
+		PatchContact
+
+	Gosh it would sure be swell to write a handy "Conditions" type whereby individual conditions
+	can be appended to an internal slice as {field=, operation=, value=}, and passed to this function.
+	Then a method attached to that type would be called here to compose the full conditions string.
+
+	But for now, since we're in a rush and we don't yet need a wide variety of conditions,
+	we'll just let this method accept a finished "conditions" string composed by the caller.
+
+	Also for the three ByConditions() methods, the parameter should be one of:
+		"conditions"
+		"childConditions"
+		"customFieldConditions"
+	It would be nice if this SDK defined those string constants.
+*/
+func (cw *Site) GetCompaniesByConditions(parameter, conditions string) (xCompanies []Company, err error) {
+	pRequest := cw.NewRequest("/company/companies", "GET", nil)
+	pRequest.URLValues.Add(parameter, conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		/*	Set initial capacity of xCompanies to 1 because for our current use case the condition should yield only 1 company.
+			However if a caller passes a condition that yields more than 1 company, the append() inside json.Unmarshal()
+			will automatically increase the capacity as needed (at the expense of a reallocation and block move).
+		*/
+		xCompanies = make([]Company, 0, 1)
+		if err = json.Unmarshal(pRequest.Body, &xCompanies); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into slice of Company structs: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
+func (cw *Site) GetCompanySitesByCompanyIDAndConditions(companyID int32, parameter, conditions string) (xSites []CompanySite, err error) {
+	pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/sites", companyID), "GET", nil)
+	pRequest.URLValues.Add(parameter, conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		/*	Set initial capacity of xSites to 1 because for our current use case the condition will yield only 1 site.
+			However if a caller passes a condition that yields more than 1 site, the append() inside json.Unmarshal()
+			will automatically increase the capacity as needed (at the expense of a reallocation and block move).
+		*/
+		xSites = make([]CompanySite, 0, 1)
+		if err = json.Unmarshal(pRequest.Body, &xSites); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into slice of CompanySite structs: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
+func (cw *Site) GetContactsByConditions(parameter, conditions string) (xContacts []Contact, err error) {
+	pRequest := cw.NewRequest("/company/contacts", "GET", nil)
+	pRequest.URLValues.Add(parameter, conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		/*	Set initial capacity of xContacts to 1 because for our current use case the condition will yield only 1 contact.
+			However if a caller passes a condition that yields more than 1 contact, the append() inside json.Unmarshal()
+			will automatically increase the capacity as needed (at the expense of a reallocation and block move).
+		*/
+		xContacts = make([]Contact, 0, 1)
+		if err = json.Unmarshal(pRequest.Body, &xContacts); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into slice of Contact structs: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
+func (cw *Site) GetCompanySiteByCompanyAndSiteIDs(companyID int32, siteID int32) (pSite *CompanySite, err error) {
+	pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/sites/%d", companyID, siteID), "GET", nil)
+
+	if err = pRequest.Do(); nil == err {
+		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		pSite = new(CompanySite)
+		if err = json.Unmarshal(pRequest.Body, pSite); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into CompanySite struct: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
+func (cw *Site) NewCompany(pCompanyIn *Company) (pCompanyOut *Company, err error) {
+	//func Marshal(v interface{}) ([]byte, error)
+	var xBytes []byte
+	if xBytes, err = json.Marshal(pCompanyIn); nil == err {
+		pRequest := cw.NewRequest("/company/companies", "POST", xBytes)
+		if err = pRequest.Do(); nil == err {
+			pCompanyOut = new(Company)
+			if err = json.Unmarshal(pRequest.Body, pCompanyOut); nil != err {
+				err = fmt.Errorf("failed to unmarshal body JSON into Company struct: %v", err)
+			}
+		} else {
+			err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+		}
+	} else {
+		err = fmt.Errorf("failed to marshal Company struct to JSON: %v", err)
+	}
+
+	return
+}
+
+func (cw *Site) NewCompanySite(companyID int32, pSiteIn *CompanySite) (pSiteOut *CompanySite, err error) {
+	//func Marshal(v interface{}) ([]byte, error)
+	var xBytes []byte
+	if xBytes, err = json.Marshal(pSiteIn); nil == err {
+		pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/sites", companyID), "POST", xBytes)
+		if err = pRequest.Do(); nil == err {
+			pSiteOut = new(CompanySite)
+			if err = json.Unmarshal(pRequest.Body, pSiteOut); nil != err {
+				err = fmt.Errorf("failed to unmarshal body JSON into CompanySite struct: %v", err)
+			}
+		} else {
+			err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+		}
+	} else {
+		err = fmt.Errorf("failed to marshal CompanySite struct to JSON: %v", err)
+	}
+
+	return
+}
+
+func (cw *Site) PatchCompany(companyID int32, xPatches []PatchString) (pCompany *Company, err error) {
+	var xBytes []byte
+	if xBytes, err = json.Marshal(&xPatches); nil == err {
+		pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d", companyID), "PATCH", xBytes)
+		if err = pRequest.Do(); nil == err {
+			pCompany = new(Company)
+			if err = json.Unmarshal(pRequest.Body, pCompany); nil != err {
+				err = fmt.Errorf("failed to unmarshal body JSON into Company struct: %s", err)
+			}
+		} else {
+			err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+		}
+	} else {
+		return nil, fmt.Errorf("failed to marshal patch slice to JSON: %s", err)
+	}
+
+	return
+}
+
+func (cw *Site) PatchCompanySite(companyID int32, siteID int32, xPatches []PatchString) (pSite *CompanySite, err error) {
+	var xBytes []byte
+	if xBytes, err = json.Marshal(&xPatches); nil == err {
+		pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/sites/%d", companyID, siteID), "PATCH", xBytes)
+		if err = pRequest.Do(); nil == err {
+			pSite = new(CompanySite)
+			if err = json.Unmarshal(pRequest.Body, pSite); nil != err {
+				err = fmt.Errorf("failed to unmarshal body JSON into CompanySite struct: %s", err)
+			}
+		} else {
+			err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+		}
+	} else {
+		return nil, fmt.Errorf("failed to marshal patch slice to JSON: %s", err)
+	}
+
+	return
+}
+
+func (cw *Site) PatchContact(contactID int32, xPatches []PatchString) (pContact *Contact, err error) {
+	var xBytes []byte
+	if xBytes, err = json.Marshal(&xPatches); nil == err {
+		pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d", contactID), "PATCH", xBytes)
+		if err = pRequest.Do(); nil == err {
+			pContact = new(Contact)
+			if err = json.Unmarshal(pRequest.Body, pContact); nil != err {
+				err = fmt.Errorf("failed to unmarshal body JSON into Contact struct: %s", err)
+			}
+		} else {
+			err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+		}
+	} else {
+		return nil, fmt.Errorf("failed to marshal patch slice to JSON: %s", err)
+	}
+
+	return
+}
+
+
+//	for GETing/POSTING preliminary objects referenced by Company, CompanySite, Contact
+//\\//	Company init
+func (cw *Site) GetCompanyNoteTypesByConditions(conditions string) (xNoteTypes []TCompanyNoteType, err error) {
+	pRequest := cw.NewRequest("/company/noteTypes", "GET", nil)
+	pRequest.URLValues.Add("conditions", conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		xNoteTypes = make([]TCompanyNoteType, 0, 1)
+		if err = json.Unmarshal(pRequest.Body, &xNoteTypes); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into slice of CompanyNoteType structs: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
+func (cw *Site) NewCompanyNoteType(pNoteTypeIn *TCompanyNoteType) (pNoteTypeOut *TCompanyNoteType, err error) {
+	var xBytes []byte
+	if xBytes, err = json.Marshal(pNoteTypeIn); nil == err {
+		pRequest := cw.NewRequest("/company/noteTypes", "POST", xBytes)
+		if err = pRequest.Do(); nil == err {
+			pNoteTypeOut = new(TCompanyNoteType)
+			if err = json.Unmarshal(pRequest.Body, pNoteTypeOut); nil != err {
+				err = fmt.Errorf("failed to unmarshal body JSON into CompanyNoteType struct: %v", err)
+			}
+		} else {
+			err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+		}
+	} else {
+		err = fmt.Errorf("failed to marshal CompanyNoteType struct to JSON: %v", err)
+	}
+
+	return
+}
+
+//\\//	Company prelim
+func (cw *Site) GetCompanyTypesByConditions(conditions string) (xCompanyTypes []TCompanyType, err error) {
+	pRequest := cw.NewRequest("/company/companies/types", "GET", nil)
+	pRequest.URLValues.Add("conditions", conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		xCompanyTypes = make([]TCompanyType, 0, 1)
+		if err = json.Unmarshal(pRequest.Body, &xCompanyTypes); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into slice of CompanyType structs: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
+func (cw *Site) NewCompanyType(pCompanyTypeIn *TCompanyType) (pCompanyTypeOut *TCompanyType, err error) {
+	var xBytes []byte
+	if xBytes, err = json.Marshal(pCompanyTypeIn); nil == err {
+		pRequest := cw.NewRequest("/company/companies/types", "POST", xBytes)
+		if err = pRequest.Do(); nil == err {
+			pCompanyTypeOut = new(TCompanyType)
+			if err = json.Unmarshal(pRequest.Body, pCompanyTypeOut); nil != err {
+				err = fmt.Errorf("failed to unmarshal body JSON into CompanyType struct: %v", err)
+			}
+		} else {
+			err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+		}
+	} else {
+		err = fmt.Errorf("failed to marshal CompanyType struct to JSON: %v", err)
+	}
+
+	return
+}
+
+func (cw *Site) GetMarketDescriptionsByConditions(conditions string) (xMarketDescriptions []TMarketDescription, err error) {
+	pRequest := cw.NewRequest("/company/marketDescriptions", "GET", nil)
+	pRequest.URLValues.Add("conditions", conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		xMarketDescriptions = make([]TMarketDescription, 0, 1)
+		if err = json.Unmarshal(pRequest.Body, &xMarketDescriptions); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into slice of MarketDescription structs: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
+func (cw *Site) NewMarketDescription(pMarketDescriptionIn *TMarketDescription) (pMarketDescriptionOut *TMarketDescription, err error) {
+	var xBytes []byte
+	if xBytes, err = json.Marshal(pMarketDescriptionIn); nil == err {
+		pRequest := cw.NewRequest("/company/marketDescriptions", "POST", xBytes)
+		if err = pRequest.Do(); nil == err {
+			pMarketDescriptionOut = new(TMarketDescription)
+			if err = json.Unmarshal(pRequest.Body, pMarketDescriptionOut); nil != err {
+				err = fmt.Errorf("failed to unmarshal body JSON into MarketDescription struct: %v", err)
+			}
+		} else {
+			err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+		}
+	} else {
+		err = fmt.Errorf("failed to marshal MarketDescription struct to JSON: %v", err)
+	}
+
+	return
+}
+
+func (cw *Site) GetStatesByConditions(conditions string) (xStates []TState, err error) {
+	pRequest := cw.NewRequest("/company/states", "GET", nil)
+	pRequest.URLValues.Add("conditions", conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		xStates = make([]TState, 0, 1)
+		if err = json.Unmarshal(pRequest.Body, &xStates); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into slice of State structs: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
+func (cw *Site) NewState(pStateIn *TState) (pStateOut *TState, err error) {
+	var xBytes []byte
+	if xBytes, err = json.Marshal(pStateIn); nil == err {
+		pRequest := cw.NewRequest("/company/states", "POST", xBytes)
+		if err = pRequest.Do(); nil == err {
+			pStateOut = new(TState)
+			if err = json.Unmarshal(pRequest.Body, pStateOut); nil != err {
+				err = fmt.Errorf("failed to unmarshal body JSON into State struct: %v", err)
+			}
+		} else {
+			err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+		}
+	} else {
+		err = fmt.Errorf("failed to marshal State struct to JSON: %v", err)
+	}
+
+	return
+}
+
+func (cw *Site) GetCountriesByConditions(conditions string) (xCountries []TCountry, err error) {
+	pRequest := cw.NewRequest("/company/countries", "GET", nil)
+	pRequest.URLValues.Add("conditions", conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		xCountries = make([]TCountry, 0, 1)
+		if err = json.Unmarshal(pRequest.Body, &xCountries); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into slice of Country structs: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
+func (cw *Site) NewCountry(pCountryIn *TCountry) (pCountryOut *TCountry, err error) {
+	var xBytes []byte
+	if xBytes, err = json.Marshal(pCountryIn); nil == err {
+		pRequest := cw.NewRequest("/company/countries", "POST", xBytes)
+		if err = pRequest.Do(); nil == err {
+			pCountryOut = new(TCountry)
+			if err = json.Unmarshal(pRequest.Body, pCountryOut); nil != err {
+				err = fmt.Errorf("failed to unmarshal body JSON into Country struct: %v", err)
+			}
+		} else {
+			err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+		}
+	} else {
+		err = fmt.Errorf("failed to marshal Country struct to JSON: %v", err)
+	}
+
+	return
+}
+
+//\\//	Contact init
+func (cw *Site) GetCommunicationTypesByConditions(conditions string) (xCommunicationTypes []TCommunicationType, err error) {
+	pRequest := cw.NewRequest("/company/communicationTypes", "GET", nil)
+	pRequest.URLValues.Add("conditions", conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		xCommunicationTypes = make([]TCommunicationType, 0, 1)
+		if err = json.Unmarshal(pRequest.Body, &xCommunicationTypes); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into slice of CommunicationType structs: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
+//\\//	Contact prelim
+func (cw *Site) GetContactDepartmentsByConditions(conditions string) (xDepartments []TContactDepartment, err error) {
+	pRequest := cw.NewRequest("/company/contacts/departments", "GET", nil)
+	pRequest.URLValues.Add("conditions", conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		xDepartments = make([]TContactDepartment, 0, 1)
+		if err = json.Unmarshal(pRequest.Body, &xDepartments); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into slice of ContactDepartment structs: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
+func (cw *Site) NewContactDepartment(pDepartmentIn *TContactDepartment) (pDepartmentOut *TContactDepartment, err error) {
+	var xBytes []byte
+	if xBytes, err = json.Marshal(pDepartmentIn); nil == err {
+		pRequest := cw.NewRequest("/company/contacts/departments", "POST", xBytes)
+		if err = pRequest.Do(); nil == err {
+			pDepartmentOut = new(TContactDepartment)
+			if err = json.Unmarshal(pRequest.Body, pDepartmentOut); nil != err {
+				err = fmt.Errorf("failed to unmarshal body JSON into ContactDepartment struct: %v", err)
+			}
+		} else {
+			err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+		}
+	} else {
+		err = fmt.Errorf("failed to marshal ContactDepartment struct to JSON: %v", err)
+	}
+
+	return
+}
+
+func (cw *Site) NewContactNote(contactID int32, pNoteIn *TContactNote) (pNoteOut *TContactNote, err error) {
+	var xBytes []byte
+	if xBytes, err = json.Marshal(pNoteIn); nil == err {
+		pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d/notes", contactID), "POST", xBytes)
+		if err = pRequest.Do(); nil == err {
+			pNoteOut = new(TContactNote)
+			if err = json.Unmarshal(pRequest.Body, pNoteOut); nil != err {
+				err = fmt.Errorf("failed to unmarshal body JSON into ContactNote struct: %v", err)
+			}
+		} else {
+			err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+		}
+	} else {
+		err = fmt.Errorf("failed to marshal ContactNote struct to JSON: %v", err)
+	}
+
+	return
+}
+
+
+//	utility function
+
+func (cw *Site) GetJsonFromEndpoint(endpoint, parameter, conditions string) (err error) {
+	pRequest := cw.NewRequest(endpoint, "GET", nil)
+	if !(0 == len(parameter) || 0 == len(conditions)) {
+		pRequest.URLValues.Add(parameter, conditions)
+	}
+
+	if err = pRequest.Do(); nil == err {
+		fmt.Println(string(pRequest.Body))
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
+
+/*	To isolate the migrated note belonging to a Contact, pass...
+	parameter = "customFieldConditions", conditions = fmt.Sprintf("caption=\"Legacy_ID\" and value=\"%v\"", legacyID)
+*/
+func (cw *Site) GetContactNotesByConditions(contactID int32, parameter, conditions string) (xNotes []TContactNote, err error) {
+	pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d/notes", contactID), "GET", nil)
+	pRequest.URLValues.Add(parameter, conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		xNotes = make([]TContactNote, 0, 1)
+		if err = json.Unmarshal(pRequest.Body, &xNotes); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into slice of ContactNote structs: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
+
+func (cw *Site) GetUserDefinedFieldsByConditions(parameter, conditions string) (xUserDefinedFields []TUserDefinedField, err error) {
+	pRequest := cw.NewRequest("/system/userDefinedFields", "GET", nil)
+	pRequest.URLValues.Add(parameter, conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		xUserDefinedFields = make([]TUserDefinedField, 0, 1)
+		if err = json.Unmarshal(pRequest.Body, &xUserDefinedFields); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into slice of UserDefinedField structs: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
