@@ -6,6 +6,11 @@ import (
 	"time"
 )
 
+/*	NOTE: Many of the occurrences of omitempty in the below json tags are flawed.
+	Specifically a struct type has no empty value so specifying ,omitempty for those fileds has no effect.
+	This can be solved if needed by specifying as the type a pointer to the struct.
+	In that case a nil pointer would be considered "empty".  -TY 2020-04-04
+*/
 // preliminary objects referenced in Company, CompanySite, Contacts
 type TCompanyType struct {
 	ID		int32	`json:"id"`		//	integer($int32)
@@ -14,7 +19,7 @@ type TCompanyType struct {
 }
 type TCompanyTypeReference struct {
 	ID		int32	`json:"id"`
-	Name	string	`json:"name"`
+	Name	string	`json:"name,omitempty"`
 	Info	struct {
 		TypeHref	string	`json:"type_href"`
 	} `json:"_info"`
@@ -175,6 +180,7 @@ type TCompanyTypeAssociation struct {
 }
 
 //Company is a struct to hold the unmarshaled JSON data when making a call to the Company API
+//type CompanyBase struct {
 type Company struct {
 	ID         int32  `json:"id"`
 	Identifier string `json:"identifier"`
@@ -242,7 +248,7 @@ type Company struct {
 		Name string `json:"name"`
 	} `json:"billingTerms"`
 	BillToCompany	tCompanyReference	`json:"billToCompany"`
-	BillingSite		tSiteReference		`json:"billingSite"`
+	BillingSite		tSiteReference		`json:"billingSite,omitempty"`
 	BillingContact struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
@@ -260,15 +266,9 @@ type Company struct {
 
 //	TypeIds               []int  `json:"typeIds"`	//<<<<	Does this actually work for writing?
 													//		The CW documentation says it should be `json:"types"`
-	/*	If things blow up because of two members of different types both tagged as `json:"types"`,
-		then probably the solution is to not have these members in this Company struct, but to define
-		a CompanyPOST and CompanyGET struct each having Company as an embedded field, and with
-		Types []int a member of CompanyPOST and Types []TCompanyTypeReference a member of CompanyGET.
-	*/
-	TypeIds	[]int32					`json:"types"`	//	POST only
-	Types	[]TCompanyTypeReference	`json:"types"`	//	GET only
-	Site	tSiteReference			`json:"site,omitempty"`
+	Types	[]TCompanyTypeReference	`json:"types"`
 
+	Site	tSiteReference			`json:"site,omitempty"`
 	Info                  struct {
 		LastUpdated        time.Time `json:"lastUpdated"`
 		UpdatedBy          string    `json:"updatedBy"`
@@ -290,10 +290,20 @@ type Company struct {
 	} `json:"_info"`
 	CustomFields	[]TCustomFieldValue	`json:"customFields"`
 }
+/*
+type Company struct {
+			CompanyBase
+	Types	[]TCompanyTypeReference	`json:"types"`
+}
+type CompanyPOST struct {
+			CompanyBase
+	TypeIds	[]int32					`json:"types"`	//	POST only
+}
+*/
 type tCompanyReference struct {
 	ID			int32	`json:"id"`			//	id			integer($int32)	nullable: true
-	Identifier	string	`json:"identifier"`	//	identifier	string
-	Name		string	`json:"name"`		//	name		string
+	Identifier	string	`json:"identifier,omitempty"`	//	identifier	string
+	Name		string	`json:"name,omitempty"`		//	name		string
 	Info		struct {					//	_info
 		CompanyHref	string	`json:"company_href"`
 		MobileGUID	string	`json:"mobileGuid,omitempty"`
@@ -354,7 +364,7 @@ type CompanySite struct {
 	AddressLine2 string `json:"addressLine2"`
 	City         string `json:"city"`
 //	State        string `json:"state"`	//	this does not appear in the JSON.  It has stateReference struct instead.
-	State	tStateReference		`json:"state"`
+	State	tStateReference		`json:"stateReference"`
 	Zip          string `json:"zip"`
 	Country	tCountryReference	`json:"country"`
 	AddressFormat        string  `json:"addressFormat"`
@@ -392,12 +402,12 @@ type CompanySite struct {
 //	CustomFields	[]TCustomFieldValue	`json:"customFields"`
 }
 type tSiteReference struct {
-	ID		int32	`json:"id"`		//	id		integer($int32)	nullable: true
-	Name	string	`json:"name"`	//	name	string
-	Info	struct {				//	_info
-		SiteHref	string	`json:"site_href"`
+	ID		int32	`json:"id,omitempty"`	//	id		integer($int32)	nullable: true
+	Name	string	`json:"name"`			//	name	string
+	Info	struct {						//	_info
+		SiteHref	string	`json:"site_href,omitempty"`
 		MobileGUID	string	`json:"mobileGuid,omitempty"`
-	} `json:"_info"`
+	} `json:"_info,omitempty"`
 }
 
 type Contact struct {
@@ -834,6 +844,8 @@ func (cw *Site) NewCompany(pCompanyIn *Company) (pCompanyOut *Company, err error
 	//func Marshal(v interface{}) ([]byte, error)
 	var xBytes []byte
 	if xBytes, err = json.Marshal(pCompanyIn); nil == err {
+//		fmt.Println(string(xBytes))	//	DEBUG
+
 		pRequest := cw.NewRequest("/company/companies", "POST", xBytes)
 		if err = pRequest.Do(); nil == err {
 			pCompanyOut = new(Company)
@@ -1271,6 +1283,8 @@ func (cw *Site) NewContactCommunication(contactID int32, pCCIn *ContactCommunica
 func (cw *Site) NewCompanyTypeAssociation(pInput *TCompanyTypeAssociation) (pOutput *TCompanyTypeAssociation, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(pInput); nil == err {
+//		fmt.Println(string(xBytes))	//	DEBUG
+
 		pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/typeAssociations", pInput.Company.ID), "POST", xBytes)
 		if err = pRequest.Do(); nil == err {
 			pOutput = new(TCompanyTypeAssociation)
