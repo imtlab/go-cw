@@ -22,7 +22,7 @@ type Site struct {
 
 //Count is a struct used for unmarshalling JSON data when using the Count endpoints in Connectwise (eg: counting number of companies)
 type Count struct {
-	Count int `json:"count"`
+	Count int32 `json:"count"`
 }
 
 //NewSite returns a pointer to a ConnectwiseSite struct with the site and auth string available for use in API requests

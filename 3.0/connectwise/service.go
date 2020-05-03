@@ -540,7 +540,7 @@ func (cw *Site) GetTicketTimeEntriesByID(ticketID int) (*[]TimeEntryReference, e
 }
 
 //TicketTimeEntryCount returns the number of time entries on a ticket in ConnectWise
-func (cw *Site) TicketTimeEntryCount(ticketID int) (int, error) {
+func (cw *Site) TicketTimeEntryCount(ticketID int) (int32, error) {
 	req := cw.NewRequest(fmt.Sprintf("/service/tickets/%d/timeentries/count", ticketID), "GET", nil)
 	err := req.Do()
 	if err != nil {

@@ -81,13 +81,51 @@ type tCommunicationTypeReference struct {
 */
 }
 
+type TCurrency struct {
+	ID			int32	`json:"id"`		//	id	integer($int32)
+	//	There are many more fields, but the above is all we need for now.
+	/*
+	currencyIdentifier*		string			Max length: 10;
+	name*					string			Max length: 50;
+	symbol					string			Max length: 10;
+	displayIdFlag			boolean			nullable: true
+	displaySymbolFlag		boolean			nullable: true
+	currencyCode			CurrencyCodeReference{...}
+	thousandsSeparator		string			Max length: 1;
+	decimalSeparator		string			Max length: 1;
+	negativeParenthesesFlag	boolean			nullable: true
+	rightAlign				boolean			nullable: true
+	numberOfDecimals		integer($int32)	nullable: true
+	reportFormat			string
+	_info					{...}
+	*/
+}
+type tCurrencyReference struct {
+	ID			int32	`json:"id"`	//	id	integer($int32)	nullable: true
+	//	There are many more fields, but the above is all we need for now.
+	/*
+	symbol					string
+	currencyCode			string
+	decimalSeparator		string
+	numberOfDecimals		integer($int32)
+	thousandsSeparator		string
+	negativeParenthesesFlag	boolean
+	displaySymbolFlag		boolean
+	currencyIdentifier		string
+	displayIdFlag			boolean
+	rightAlign				boolean
+	name					string
+	_info					{...}
+	*/
+}
+
 type TCountry struct {
-	ID		int32	`json:"id"`		//	id		integer($int32)
-	Name	string	`json:"name"`	//	name*	string			Max length: 50;
+	ID			int32				`json:"id"`			//	id			integer($int32)
+	Name		string				`json:"name"`		//	name*		string			Max length: 50;
+	Currency	tCurrencyReference	`json:"currency"`	//	currency	CurrencyReference
 	//	There are many more fields, but the above is all we need for now.
 	/*
 	defaultFlag				boolean			nullable: true
-	currency				CurrencyReference
 	cityCaption				string			Max length: 25;
 	stateCaption			string			Max length: 25;
 	zipCaption				string			Max length: 25;
@@ -490,7 +528,7 @@ type TContactCommunicationItem struct {
 }
 
 //CompanyCount returns the number of companies in ConnectWise
-func (cw *Site) CompanyCount() (int, error) {
+func (cw *Site) CompanyCount() (int32, error) {
 	req := cw.NewRequest("/company/companies/count", "GET", nil)
 	err := req.Do()
 	if err != nil {
@@ -543,6 +581,8 @@ func (cw *Site) GetCompanyByIdentifier(companyIdentifier string) (*Company, erro
 	if err != nil {
 		return nil, fmt.Errorf("request failed for %s: %s", req.RestAction, err)
 	}
+
+//	fmt.Println(string(req.Body))	//	DEBUG
 
 	co := &[]Company{}
 	err = json.Unmarshal(req.Body, co)
@@ -609,12 +649,14 @@ func (cw *Site) GetCompanyTeamMembers(companyID int) (*[]CompanyTeamMember, erro
 	return teamMembers, nil
 }
 
-func (cw *Site) GetCompanySites(companyID int) (*[]CompanySite, error) {
+func (cw *Site) GetCompanySites(companyID int32) (*[]CompanySite, error) {
 	req := cw.NewRequest(fmt.Sprintf("/company/companies/%d/sites", companyID), "GET", nil)
 	err := req.Do()
 	if err != nil {
 		return nil, fmt.Errorf("request failed for %s: %s", req.RestAction, err)
 	}
+
+//	fmt.Println(string(req.Body))	//	DEBUG
 
 	companySite := &[]CompanySite{}
 	err = json.Unmarshal(req.Body, companySite)
@@ -757,6 +799,26 @@ Also for the three ByConditions() methods, the parameter should be one of:
 	"customFieldConditions"
 It would be nice if this SDK defined those string constants.
 */
+func (cw *Site) GetCompanyCountByConditions(parameter, conditions string) (count int32, err error) {
+	pRequest := cw.NewRequest("/company/companies/count", "GET", nil)
+	pRequest.URLValues.Add(parameter, conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		pCount := new(Count)
+		if err = json.Unmarshal(pRequest.Body, pCount); nil == err {
+			count = pCount.Count
+		} else {
+			err = fmt.Errorf("failed to unmarshal body JSON into Count struct: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
+	}
+
+	return
+}
+
 func (cw *Site) GetCompaniesByConditions(parameter, conditions string) (xCompanies []Company, err error) {
 	pRequest := cw.NewRequest("/company/companies", "GET", nil)
 	pRequest.URLValues.Add(parameter, conditions)
@@ -1178,6 +1240,24 @@ func (cw *Site) NewCountry(pCountryIn *TCountry) (pCountryOut *TCountry, err err
 		}
 	} else {
 		err = fmt.Errorf("failed to marshal Country struct to JSON: %v", err)
+	}
+
+	return
+}
+
+func (cw *Site) GetCurrenciesByConditions(conditions string) (xCurrencies []TCurrency, err error) {
+	pRequest := cw.NewRequest("/finance/currencies", "GET", nil)
+	pRequest.URLValues.Add("conditions", conditions)
+
+	if err = pRequest.Do(); nil == err {
+//		fmt.Println(string(pRequest.Body))	//	DEBUG
+
+		xCurrencies = make([]TCurrency, 0, 1)
+		if err = json.Unmarshal(pRequest.Body, &xCurrencies); nil != err {
+			err = fmt.Errorf("failed to unmarshal body JSON into slice of Currency structs: %v", err)
+		}
+	} else {
+		err = fmt.Errorf("request failed for %v: %v", pRequest.RestAction, err)
 	}
 
 	return

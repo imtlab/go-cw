@@ -96,7 +96,7 @@ func (cw *Site) GetCalendars() (*[]Calendar, error) {
 }
 
 //ScheduleEntryOnDayCount returns the number of companies in ConnectWise
-func (cw *Site) ScheduleEntryOnDayCount(day time.Time) (int, error) {
+func (cw *Site) ScheduleEntryOnDayCount(day time.Time) (int32, error) {
 	req := cw.NewRequest("/schedule/entries/count", "GET", nil)
 	req.PageSize = 3000
 	tom := day.Add(time.Hour * 24)
