@@ -3,6 +3,7 @@ package connectwise
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"time"
 )
 
@@ -799,6 +800,7 @@ Also for the three ByConditions() methods, the parameter should be one of:
 	"customFieldConditions"
 It would be nice if this SDK defined those string constants.
 */
+//GetCompanyCountByConditions returns the number of companies in ConnectWise matching the passed criteria
 func (cw *Site) GetCompanyCountByConditions(parameter, conditions string) (count int32, err error) {
 	pRequest := cw.NewRequest("/company/companies/count", "GET", nil)
 	pRequest.URLValues.Add(parameter, conditions)
@@ -819,9 +821,11 @@ func (cw *Site) GetCompanyCountByConditions(parameter, conditions string) (count
 	return
 }
 
-func (cw *Site) GetCompaniesByConditions(parameter, conditions string) (xCompanies []Company, err error) {
+func (cw *Site) GetCompaniesByConditions(parameter, conditions string, page int) (xCompanies []Company, err error) {
 	pRequest := cw.NewRequest("/company/companies", "GET", nil)
 	pRequest.URLValues.Add(parameter, conditions)
+	pRequest.URLValues.Add("pageSize", "1000")
+	pRequest.URLValues.Add("page", strconv.Itoa(page))
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
@@ -843,7 +847,10 @@ func (cw *Site) GetCompaniesByConditions(parameter, conditions string) (xCompani
 
 func (cw *Site) GetCompanySitesByCompanyIDAndConditions(companyID int32, parameter, conditions string) (xCompanySites []CompanySite, err error) {
 	pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/sites", companyID), "GET", nil)
-	pRequest.URLValues.Add(parameter, conditions)
+	if 0 != len(conditions) {
+		pRequest.URLValues.Add(parameter, conditions)
+	}
+	pRequest.URLValues.Add("pageSize", "1000")
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
@@ -1436,6 +1443,15 @@ func (cw *Site) GetUserDefinedFieldsByConditions(parameter, conditions string) (
 	return
 }
 
+func (cw *Site) DeleteCompany(companyID int32) (err error) {
+	pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d", companyID), "DELETE", nil)
+	if err = pRequest.Do(); nil != err {
+		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+	}
+
+	return
+}
+
 func (cw *Site) DeleteCompanySite(companyID, companySiteID int32) (err error) {
 	pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/sites/%d", companyID, companySiteID), "DELETE", nil)
 	if err = pRequest.Do(); nil != err {
@@ -1462,5 +1478,3 @@ func (cw *Site) GetJsonFromEndpoint(endpoint, parameter, conditions string) (err
 
 	return
 }
-
-
