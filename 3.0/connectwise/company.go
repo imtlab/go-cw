@@ -821,6 +821,7 @@ func (cw *Site) GetCompanyCountByConditions(parameter, conditions string) (count
 	return
 }
 
+//	if not paging, pass 1 for the page parameter
 func (cw *Site) GetCompaniesByConditions(parameter, conditions string, page int) (xCompanies []Company, err error) {
 	pRequest := cw.NewRequest("/company/companies", "GET", nil)
 	pRequest.URLValues.Add(parameter, conditions)
