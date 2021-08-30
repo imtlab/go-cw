@@ -47,12 +47,12 @@ type TUserDefinedField struct {
 }
 
 type TCustomFieldValue struct {
-	ID					int32	`json:"id"`					//	id					integer($int32)	//	nullable: true
-	Caption				string	`json:"caption"`			//	caption				string
-	Type				string	`json:"type"`				//	type				string			//	nullable: true	Enum:[ TextArea, Button, Currency, Date, Hyperlink, IPAddress, Checkbox, Number, Percent, Text, Password ]
-	EntryMethod			string	`json:"entryMethod"`		//	entryMethod			string			//	nullable: true	Enum:[ Date, EntryField, List, Option ]
-	NumberOfDecimals	int32	`json:"numberOfDecimals"`	//	numberOfDecimals	integer($int32)	//	nullable: true
-	Value				string	`json:"value"`				//	value	{...}
+	ID					int32		`json:"id"`					//	id					integer($int32)	//	nullable: true
+	Caption				string		`json:"caption"`			//	caption				string
+	Type				string		`json:"type"`				//	type				string			//	nullable: true	Enum:[ TextArea, Button, Currency, Date, Hyperlink, IPAddress, Checkbox, Number, Percent, Text, Password ]
+	EntryMethod			string		`json:"entryMethod"`		//	entryMethod			string			//	nullable: true	Enum:[ Date, EntryField, List, Option ]
+	NumberOfDecimals	int32		`json:"numberOfDecimals"`	//	numberOfDecimals	integer($int32)	//	nullable: true
+	Value				interface{}	`json:"value"`				//	value	{...}
 }
 
 type TCommunicationType struct {
