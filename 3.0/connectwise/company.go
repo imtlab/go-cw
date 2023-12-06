@@ -167,7 +167,7 @@ type tStateReference struct {
 }
 
 type TContactDepartment struct {
-	ID		int32	`json:"id"`		//	id		integer($int32)	
+	ID		int32	`json:"id"`		//	id		integer($int32)
 	Name	string	`json:"name"`	//	name*	string			Max length: 30;
 /*	Info		struct {			//	_info	{...}
 	} `json:"_info"`
@@ -1174,6 +1174,15 @@ func (cw *Site) NewMarketDescription(pMarketDescriptionIn *TMarketDescription) (
 		}
 	} else {
 		err = fmt.Errorf("failed to marshal MarketDescription struct to JSON: %v", err)
+	}
+
+	return
+}
+
+func (cw *Site) DeleteMarketDescription(id int32) (err error) {
+	pRequest := cw.NewRequest(fmt.Sprintf("/company/marketDescriptions/%d", id), "DELETE", nil)
+	if err = pRequest.Do(); nil != err {
+		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
