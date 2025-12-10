@@ -104,14 +104,14 @@ type Agreement struct {
 		Info       struct {
 			CompanyHref string `json:"company_href"`
 		} `json:"_info"`
-	} `json:"billToCompany,omitempty"`
+	} `json:"billToCompany"`
 	BillToSite struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
 		Info struct {
 			SiteHref string `json:"site_href"`
 		} `json:"_info"`
-	} `json:"billToSite,omitempty"`
+	} `json:"billToSite"`
 }
 
 //GetAgreements returns a list of agreements, not paginated and currently not that useful

@@ -83,7 +83,7 @@ type BoardStatus struct {
 		Info       struct {
 			StatusExternalIntegrationHref string `json:"statusExternalIntegration_href"`
 		} `json:"_info"`
-	} `json:"externalIntegrationXref,omitempty"`
+	} `json:"externalIntegrationXref"`
 	SortOrder                 int    `json:"sortOrder"`
 	DisplayOnBoard            bool   `json:"displayOnBoard"`
 	Inactive                  bool   `json:"inactive"`
@@ -99,7 +99,7 @@ type BoardStatus struct {
 		Info       struct {
 			EmailTemplateHref string `json:"emailTemplate_href"`
 		} `json:"_info"`
-	} `json:"emailTemplate,omitempty"`
+	} `json:"emailTemplate"`
 	Info struct {
 		LastUpdated string `json:"lastUpdated"`
 		UpdatedBy   string `json:"updatedBy"`
@@ -143,7 +143,7 @@ type Ticket struct {
 			SiteHref   string `json:"site_href"`
 			MobileGUID string `json:"mobileGuid"`
 		} `json:"_info"`
-	} `json:"site,omitempty"`
+	} `json:"site"`
 	AddressLine1        string `json:"addressLine1,omitempty"`
 	City                string `json:"city,omitempty"`
 	StateIdentifier     string `json:"stateIdentifier,omitempty"`
@@ -187,7 +187,7 @@ type Ticket struct {
 		Info struct {
 			AgreementHref string `json:"agreement_href"`
 		} `json:"_info"`
-	} `json:"agreement,omitempty"`
+	} `json:"agreement"`
 	Severity                   string  `json:"severity"`
 	Impact                     string  `json:"impact"`
 	AllowAllClientsPortalView  bool    `json:"allowAllClientsPortalView"`
@@ -272,7 +272,7 @@ type Ticket struct {
 			MobileGUID  string `json:"mobileGuid"`
 			ContactHref string `json:"contact_href"`
 		} `json:"_info"`
-	} `json:"contact,omitempty"`
+	} `json:"contact"`
 	ContactPhoneExtension string `json:"contactPhoneExtension,omitempty"`
 }
 
@@ -289,7 +289,7 @@ type TicketNote struct {
 		Info struct {
 			ContactHref string `json:"contact_href"`
 		} `json:"_info"`
-	} `json:"contact,omitempty"`
+	} `json:"contact"`
 	DateCreated  string `json:"dateCreated"`
 	CreatedBy    string `json:"createdBy"`
 	InternalFlag bool   `json:"internalFlag"`
@@ -306,7 +306,7 @@ type TicketNote struct {
 			MemberHref string `json:"member_href"`
 			ImageHref  string `json:"image_href"`
 		} `json:"_info"`
-	} `json:"member,omitempty"`
+	} `json:"member"`
 }
 
 type TicketScheduleEntry struct {
@@ -352,7 +352,7 @@ type Board struct {
 			DocumentHref         string `json:"document_href"`
 			DocumentDownloadHref string `json:"documentDownload_href"`
 		} `json:"_info"`
-	} `json:"boardIcon,omitempty"`
+	} `json:"boardIcon"`
 	BillTicketsAfterClosedFlag    bool `json:"billTicketsAfterClosedFlag"`
 	BillTicketSeparatelyFlag      bool `json:"billTicketSeparatelyFlag"`
 	BillUnapprovedTimeExpenseFlag bool `json:"billUnapprovedTimeExpenseFlag"`
@@ -364,7 +364,7 @@ type Board struct {
 		Info       struct {
 			MemberHref string `json:"member_href"`
 		} `json:"_info"`
-	} `json:"dispatchMember,omitempty"`
+	} `json:"dispatchMember"`
 	ServiceManagerMember struct {
 		ID         int    `json:"id"`
 		Identifier string `json:"identifier"`
@@ -372,7 +372,7 @@ type Board struct {
 		Info       struct {
 			MemberHref string `json:"member_href"`
 		} `json:"_info"`
-	} `json:"serviceManagerMember,omitempty"`
+	} `json:"serviceManagerMember"`
 	DutyManagerMember struct {
 		ID         int    `json:"id"`
 		Identifier string `json:"identifier"`
@@ -380,7 +380,7 @@ type Board struct {
 		Info       struct {
 			MemberHref string `json:"member_href"`
 		} `json:"_info"`
-	} `json:"dutyManagerMember,omitempty"`
+	} `json:"dutyManagerMember"`
 	OncallMember struct {
 		ID         int    `json:"id"`
 		Identifier string `json:"identifier"`
@@ -388,21 +388,21 @@ type Board struct {
 		Info       struct {
 			MemberHref string `json:"member_href"`
 		} `json:"_info"`
-	} `json:"oncallMember,omitempty"`
+	} `json:"oncallMember"`
 	WorkRole struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
 		Info struct {
 			WorkRoleHref string `json:"workRole_href"`
 		} `json:"_info"`
-	} `json:"workRole,omitempty"`
+	} `json:"workRole"`
 	WorkType struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
 		Info struct {
 			WorkTypeHref string `json:"workType_href"`
 		} `json:"_info"`
-	} `json:"workType,omitempty"`
+	} `json:"workType"`
 	BillTime                            string `json:"billTime"`
 	BillExpense                         string `json:"billExpense"`
 	BillProduct                         string `json:"billProduct"`
@@ -426,7 +426,7 @@ type Board struct {
 	EmailConnectorReopenStatus          struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
-	} `json:"emailConnectorReopenStatus,omitempty"`
+	} `json:"emailConnectorReopenStatus"`
 	EmailConnectorReopenResourcesFlag   bool   `json:"emailConnectorReopenResourcesFlag"`
 	EmailConnectorNewTicketNoMatchFlag  bool   `json:"emailConnectorNewTicketNoMatchFlag"`
 	EmailConnectorNeverReopenByDaysFlag bool   `json:"emailConnectorNeverReopenByDaysFlag"`
@@ -445,7 +445,7 @@ type Board struct {
 	AutoCloseStatus      struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
-	} `json:"autoCloseStatus,omitempty"`
+	} `json:"autoCloseStatus"`
 }
 
 type Source struct {

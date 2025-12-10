@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"net/url"
 )
@@ -127,7 +127,7 @@ func (cw *Site) BuildURL(restAction string) (*url.URL, error) {
 func getHTTPResponseBody(resp *http.Response) ([]byte, error) {
 
 	defer resp.Body.Close()
-	body, err := ioutil.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, fmt.Errorf("could not read response body of request")
 	}

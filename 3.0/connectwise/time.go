@@ -15,8 +15,8 @@ type TimeEntry struct {
 		Info       struct {
 			CompanyHref string `json:"company_href,omitempty"`
 			MobileGUID  string `json:"mobileGuid,omitempty"`
-		} `json:"_info,omitempty"`
-	} `json:"company,omitempty"`
+		} `json:"_info"`
+	} `json:"company"`
 	ChargeToID   int    `json:"chargeToId,omitempty"`
 	ChargeToType string `json:"chargeToType,omitempty"`
 	Member       struct {
@@ -26,8 +26,8 @@ type TimeEntry struct {
 		Info       struct {
 			MemberHref string `json:"member_href,omitempty"`
 			ImageHref  string `json:"image_href,omitempty"`
-		} `json:"_info,omitempty"`
-	} `json:"member,omitempty"`
+		} `json:"_info"`
+	} `json:"member"`
 	LocationID     int `json:"locationId,omitempty"`
 	BusinessUnitID int `json:"businessUnitId,omitempty"`
 	WorkType       struct {
@@ -35,15 +35,15 @@ type TimeEntry struct {
 		Name string `json:"name,omitempty"`
 		Info struct {
 			WorkTypeHref string `json:"workType_href,omitempty"`
-		} `json:"_info,omitempty"`
-	} `json:"workType,omitempty"`
+		} `json:"_info"`
+	} `json:"workType"`
 	WorkRole struct {
 		ID   int    `json:"id,omitempty"`
 		Name string `json:"name,omitempty"`
 		Info struct {
 			WorkRoleHref string `json:"workRole_href,omitempty"`
-		} `json:"_info,omitempty"`
-	} `json:"workRole,omitempty"`
+		} `json:"_info"`
+	} `json:"workRole"`
 	TimeStart                  string  `json:"timeStart,omitempty"`
 	TimeEnd                    string  `json:"timeEnd,omitempty"`
 	HoursDeduct                float64 `json:"hoursDeduct,omitempty"`
@@ -66,14 +66,14 @@ type TimeEntry struct {
 		Name string `json:"name,omitempty"`
 		Info struct {
 			TimeSheetHref string `json:"timeSheet_href,omitempty"`
-		} `json:"_info,omitempty"`
-	} `json:"timeSheet,omitempty"`
+		} `json:"_info"`
+	} `json:"timeSheet"`
 	Status string `json:"status,omitempty"`
 	Info   struct {
 		LastUpdated        string `json:"lastUpdated,omitempty"`
 		UpdatedBy          string `json:"updatedBy,omitempty"`
 		ChargeToMobileGUID string `json:"chargeToMobileGuid,omitempty"`
-	} `json:"_info,omitempty"`
+	} `json:"_info"`
 	CustomFields []struct {
 		ID               int
 		Caption          string

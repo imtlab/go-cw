@@ -3,7 +3,7 @@ package cwautomate
 import (
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 )
 
@@ -38,7 +38,7 @@ func (site Site) GetClientByID(clientID string) (*Client, error) {
 		return nil, fmt.Errorf("http request failed: %v", err)
 	}
 	defer resp.Body.Close()
-	respBody, err := ioutil.ReadAll(resp.Body)
+	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, fmt.Errorf("could not read response body of request: %v", err)
 	}

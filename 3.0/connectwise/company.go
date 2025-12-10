@@ -7,6 +7,16 @@ import (
 	"time"
 )
 
+/*	Since these need to appear in most of the files in this package, just use the constants defined in net/http
+const (
+	kHttpMethodGET		= `GET`
+	kHttpMethodPOST		= `POST`
+	kHttpMethodPOST		= `PUT`
+	kHttpMethodPATCH	= `PATCH`
+	kHttpMethodDELETE	= `DELETE`
+)
+*/
+
 /*	NOTE: Many of the occurrences of omitempty in the below json tags are flawed.
 	Specifically a struct type has no empty value so specifying ,omitempty for those fileds has no effect.
 	This can be solved if needed by specifying as the type a pointer to the struct.
@@ -47,12 +57,12 @@ type TUserDefinedField struct {
 }
 
 type TCustomFieldValue struct {
-	ID					int32		`json:"id"`					//	id					integer($int32)	//	nullable: true
-	Caption				string		`json:"caption"`			//	caption				string
-	Type				string		`json:"type"`				//	type				string			//	nullable: true	Enum:[ TextArea, Button, Currency, Date, Hyperlink, IPAddress, Checkbox, Number, Percent, Text, Password ]
-	EntryMethod			string		`json:"entryMethod"`		//	entryMethod			string			//	nullable: true	Enum:[ Date, EntryField, List, Option ]
-	NumberOfDecimals	int32		`json:"numberOfDecimals"`	//	numberOfDecimals	integer($int32)	//	nullable: true
-	Value				interface{}	`json:"value"`				//	value	{...}
+	ID					int32	`json:"id"`					//	id					integer($int32)	//	nullable: true
+	Caption				string	`json:"caption"`			//	caption				string
+	Type				string	`json:"type"`				//	type				string			//	nullable: true	Enum:[ TextArea, Button, Currency, Date, Hyperlink, IPAddress, Checkbox, Number, Percent, Text, Password ]
+	EntryMethod			string	`json:"entryMethod"`		//	entryMethod			string			//	nullable: true	Enum:[ Date, EntryField, List, Option ]
+	NumberOfDecimals	int32	`json:"numberOfDecimals"`	//	numberOfDecimals	integer($int32)	//	nullable: true
+	Value				any		`json:"value"`				//	value	{...}
 }
 
 type TCommunicationType struct {
@@ -287,7 +297,7 @@ type Company struct {
 		Name string `json:"name"`
 	} `json:"billingTerms"`
 	BillToCompany	tCompanyReference	`json:"billToCompany"`
-	BillingSite		tSiteReference		`json:"billingSite,omitempty"`
+	BillingSite		tSiteReference		`json:"billingSite"`
 	BillingContact struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
@@ -307,7 +317,7 @@ type Company struct {
 													//		The CW documentation says it should be `json:"types"`
 	Types	[]TCompanyTypeReference	`json:"types"`
 
-	Site	tSiteReference			`json:"site,omitempty"`
+	Site	tSiteReference			`json:"site"`
 	Info                  struct {
 		LastUpdated        time.Time `json:"lastUpdated"`
 		UpdatedBy          string    `json:"updatedBy"`
@@ -437,7 +447,7 @@ type CompanySite struct {
 		Info struct {
 			CalendarHref string `json:"calendar_href"`
 		} `json:"_info"`
-	} `json:"calendar,omitempty"`
+	} `json:"calendar"`
 //	CustomFields	[]TCustomFieldValue	`json:"customFields"`
 }
 type tSiteReference struct {
@@ -446,7 +456,7 @@ type tSiteReference struct {
 	Info	struct {						//	_info
 		SiteHref	string	`json:"site_href,omitempty"`
 		MobileGUID	string	`json:"mobileGuid,omitempty"`
-	} `json:"_info,omitempty"`
+	} `json:"_info"`
 }
 
 type Contact struct {
@@ -454,7 +464,7 @@ type Contact struct {
 	FirstName string `json:"firstName"`
 	LastName  string `json:"lastName,omitempty"`
 	Company	tCompanyReference	`json:"company"`
-	Site	tSiteReference		`json:"site,omitempty"`
+	Site	tSiteReference		`json:"site"`
 	InactiveFlag           bool   `json:"inactiveFlag"`
 	Title                  string `json:"title,omitempty"`
 	MarriedFlag            bool   `json:"marriedFlag"`
@@ -466,7 +476,7 @@ type Contact struct {
 	DefaultBillingFlag     bool   `json:"defaultBillingFlag"`
 	DefaultFlag            bool   `json:"defaultFlag"`
 	CommunicationItems	[]TContactCommunicationItem	`json:"communicationItems,omitempty"`
-	TypeIds []interface{} `json:"typeIds"`					//<<<<	same situation as in the Company struct?
+	TypeIds []any    `json:"typeIds"`					//<<<<	same situation as in the Company struct?
 	Info    struct {
 		LastUpdated        string `json:"lastUpdated"`
 		UpdatedBy          string `json:"updatedBy"`
@@ -486,7 +496,7 @@ type Contact struct {
 	City         string `json:"city,omitempty"`
 	State        string `json:"state,omitempty"`
 	Zip          string `json:"zip,omitempty"`
-	Department	tContactDepartmentReference	`json:"department,omitempty"`
+	Department	tContactDepartmentReference	`json:"department"`
 	RelationshipOverride string `json:"relationshipOverride,omitempty"`
 	School               string `json:"school,omitempty"`
 	NickName             string `json:"nickName,omitempty"`
@@ -497,7 +507,7 @@ type Contact struct {
 		Info struct {
 			RelationshipHref string `json:"relationship_href"`
 		} `json:"_info"`
-	} `json:"relationship,omitempty"`
+	} `json:"relationship"`
 	Gender string `json:"gender,omitempty"`
 	CustomFields	[]TCustomFieldValue	`json:"customFields"`
 }
@@ -530,16 +540,16 @@ type TContactCommunicationItem struct {
 
 //CompanyCount returns the number of companies in ConnectWise
 func (cw *Site) CompanyCount() (int32, error) {
-	pRequest := cw.NewRequest("/company/companies/count", "GET", nil)
+	pRequest := cw.NewRequest(`/company/companies/count`, `GET`, nil)
 	err := pRequest.Do()
 	if err != nil {
-		return 0, fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		return 0, fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	count := &Count{}
 	err = json.Unmarshal(pRequest.Body, count)
 	if err != nil {
-		return 0, fmt.Errorf("failed to unmarshal body into struct: %s", err)
+		return 0, fmt.Errorf(`failed to unmarshal body into struct: %w`, err)
 	}
 
 	return count.Count, nil
@@ -548,12 +558,12 @@ func (cw *Site) CompanyCount() (int32, error) {
 //GetCompanyByName expects an exact match, perhaps an improvement could be made to support wildcard characters.
 //Will return a pointer to a Company
 func (cw *Site) GetCompanyByName(companyName string) (*Company, error) {
-	pRequest := cw.NewRequest("/company/companies", "GET", nil)
-	pRequest.URLValues.Add("conditions", "name=\""+companyName+"\"")
+	pRequest := cw.NewRequest(`/company/companies`, `GET`, nil)
+	pRequest.URLValues.Add(`conditions`, fmt.Sprintf(`name="%s"`, companyName))
 
 	err := pRequest.Do()
 	if err != nil {
-		return nil, fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		return nil, fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 //	fmt.Println(string(pRequest.Body))	//	DEBUG
@@ -561,10 +571,10 @@ func (cw *Site) GetCompanyByName(companyName string) (*Company, error) {
 	co := &[]Company{}
 	err = json.Unmarshal(pRequest.Body, co)
 	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
+		return nil, fmt.Errorf(`failed to unmarshal body into struct: %w`, err)
 	}
 	if len(*co) == 0 {
-		return nil, fmt.Errorf("connectwise returned no results for %s", companyName)
+		return nil, fmt.Errorf(`connectwise returned no results for %s`, companyName)
 	}
 
 	//This endpoint always returns a JSON array, but given the condition we apply, we can safely just return the first and only item in the array
@@ -575,12 +585,12 @@ func (cw *Site) GetCompanyByName(companyName string) (*Company, error) {
 //Accepts a company identifier/shortname
 //Will return a pointer to a Company
 func (cw *Site) GetCompanyByIdentifier(companyIdentifier string) (*Company, error) {
-	pRequest := cw.NewRequest("/company/companies", "GET", nil)
-	pRequest.URLValues.Add("conditions", "identifier=\""+companyIdentifier+"\"")
+	pRequest := cw.NewRequest(`/company/companies`, `GET`, nil)
+	pRequest.URLValues.Add(`conditions`, fmt.Sprintf(`identifier="%s"`, companyIdentifier))
 
 	err := pRequest.Do()
 	if err != nil {
-		return nil, fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		return nil, fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 //	fmt.Println(string(pRequest.Body))	//	DEBUG
@@ -588,10 +598,10 @@ func (cw *Site) GetCompanyByIdentifier(companyIdentifier string) (*Company, erro
 	co := &[]Company{}
 	err = json.Unmarshal(pRequest.Body, co)
 	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
+		return nil, fmt.Errorf(`failed to unmarshal body into struct: %w`, err)
 	}
 	if len(*co) == 0 {
-		return nil, fmt.Errorf("connectwise returned no results for %s", companyIdentifier)
+		return nil, fmt.Errorf(`connectwise returned no results for %s`, companyIdentifier)
 	}
 
 	//This endpoint always returns a JSON array, but given the condition we apply, we can safely just return the first and only item in the array
@@ -601,10 +611,10 @@ func (cw *Site) GetCompanyByIdentifier(companyIdentifier string) (*Company, erro
 //GetCompanyByID expects the Connectwise Company ID and returns a pointer to a Company
 //Does not return a slice like GetCompanyByName as the ID will only ever have one match
 func (cw *Site) GetCompanyByID(companyID int32) (*Company, error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d", companyID), "GET", nil)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/companies/%d`, companyID), `GET`, nil)
 	err := pRequest.Do()
 	if err != nil {
-		return nil, fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		return nil, fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 //	fmt.Println(string(pRequest.Body))	//	DEBUG
@@ -612,49 +622,49 @@ func (cw *Site) GetCompanyByID(companyID int32) (*Company, error) {
 	co := &Company{}
 	err = json.Unmarshal(pRequest.Body, co)
 	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
+		return nil, fmt.Errorf(`failed to unmarshal body into struct: %w`, err)
 	}
 
 	return co, nil
 }
 
 func (cw *Site) GetCompanyStatuses() (*[]CompanyStatus, error) {
-	pRequest := cw.NewRequest("/company/companies/statuses", "GET", nil)
+	pRequest := cw.NewRequest(`/company/companies/statuses`, `GET`, nil)
 	err := pRequest.Do()
 	if err != nil {
-		return nil, fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		return nil, fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	costat := &[]CompanyStatus{}
 	err = json.Unmarshal(pRequest.Body, costat)
 	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
+		return nil, fmt.Errorf(`failed to unmarshal body into struct: %w`, err)
 	}
 
 	return costat, nil
 }
 
 func (cw *Site) GetCompanyTeamMembers(companyID int) (*[]CompanyTeamMember, error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/teams", companyID), "GET", nil)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/companies/%d/teams`, companyID), `GET`, nil)
 	err := pRequest.Do()
 	if err != nil {
-		return nil, fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		return nil, fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	teamMembers := &[]CompanyTeamMember{}
 	err = json.Unmarshal(pRequest.Body, teamMembers)
 	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
+		return nil, fmt.Errorf(`failed to unmarshal body into struct: %w`, err)
 	}
 
 	return teamMembers, nil
 }
 
 func (cw *Site) GetCompanySites(companyID int32) (*[]CompanySite, error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/sites", companyID), "GET", nil)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/companies/%d/sites`, companyID), `GET`, nil)
 	err := pRequest.Do()
 	if err != nil {
-		return nil, fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		return nil, fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 //	fmt.Println(string(pRequest.Body))	//	DEBUG
@@ -662,7 +672,7 @@ func (cw *Site) GetCompanySites(companyID int32) (*[]CompanySite, error) {
 	companySite := &[]CompanySite{}
 	err = json.Unmarshal(pRequest.Body, companySite)
 	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
+		return nil, fmt.Errorf(`failed to unmarshal body into struct: %w`, err)
 	}
 
 	return companySite, nil
@@ -670,10 +680,10 @@ func (cw *Site) GetCompanySites(companyID int32) (*[]CompanySite, error) {
 }
 
 func (cw *Site) GetContactByID(contactID int32) (*Contact, error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d", contactID), "GET", nil)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/contacts/%d`, contactID), `GET`, nil)
 	err := pRequest.Do()
 	if err != nil {
-		return nil, fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		return nil, fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 //	fmt.Println(string(pRequest.Body))	//	DEBUG
@@ -681,7 +691,7 @@ func (cw *Site) GetContactByID(contactID int32) (*Contact, error) {
 	contact := &Contact{}
 	err = json.Unmarshal(pRequest.Body, contact)
 	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
+		return nil, fmt.Errorf(`failed to unmarshal body into struct: %w`, err)
 	}
 
 	return contact, nil
@@ -690,19 +700,19 @@ func (cw *Site) GetContactByID(contactID int32) (*Contact, error) {
 func (cw *Site) NewContact(contact *Contact) (*Contact, error) {
 	jsonContact, err := json.Marshal(contact)
 	if err != nil {
-		return nil, fmt.Errorf("could not marshal json data: %s", err)
+		return nil, fmt.Errorf(`could not marshal json data: %w`, err)
 	}
 
-	pRequest := cw.NewRequest("/company/contacts", "POST", jsonContact)
+	pRequest := cw.NewRequest(`/company/contacts`, `POST`, jsonContact)
 	err = pRequest.Do()
 	if err != nil {
-		return nil, fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		return nil, fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	contact = &Contact{}
 	err = json.Unmarshal(pRequest.Body, contact)
 	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
+		return nil, fmt.Errorf(`failed to unmarshal body into struct: %w`, err)
 	}
 
 	return contact, nil
@@ -711,35 +721,35 @@ func (cw *Site) NewContact(contact *Contact) (*Contact, error) {
 func (cw *Site) UpdateContact(contact *Contact) (*Contact, error) {
 	jsonContact, err := json.Marshal(contact)
 	if err != nil {
-		return nil, fmt.Errorf("could not marshal json data: %s", err)
+		return nil, fmt.Errorf(`could not marshal json data: %w`, err)
 	}
 
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d", contact.ID), "PUT", jsonContact)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/contacts/%d`, contact.ID), `PUT`, jsonContact)
 	err = pRequest.Do()
 	if err != nil {
-		return nil, fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		return nil, fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	contact = &Contact{}
 	err = json.Unmarshal(pRequest.Body, contact)
 	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
+		return nil, fmt.Errorf(`failed to unmarshal body into struct: %w`, err)
 	}
 
 	return contact, nil
 }
 
 func (cw *Site) GetContactCommunicationsByContactID(contactID, communicationID int) (*[]ContactCommunication, error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d/communications", contactID), "GET", nil)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/contacts/%d/communications`, contactID), `GET`, nil)
 	err := pRequest.Do()
 	if err != nil {
-		return nil, fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		return nil, fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	communications := &[]ContactCommunication{}
 	err = json.Unmarshal(pRequest.Body, communications)
 	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
+		return nil, fmt.Errorf(`failed to unmarshal body into struct: %w`, err)
 	}
 
 	return communications, nil
@@ -748,38 +758,38 @@ func (cw *Site) GetContactCommunicationsByContactID(contactID, communicationID i
 func (cw *Site) NewContactCommunication(communication *ContactCommunication) (*ContactCommunication, error) {
 	jsonCommunication, err := json.Marshal(communication)
 	if err != nil {
-		return nil, fmt.Errorf("could not marshal json data: %s", err)
+		return nil, fmt.Errorf(`could not marshal json data: %w`, err)
 	}
 
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d/communications", communication.ContactID), "POST", jsonCommunication)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/contacts/%d/communications`, communication.ContactID), `POST`, jsonCommunication)
 	err = pRequest.Do()
 	if err != nil {
-		return nil, fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		return nil, fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	communication = &ContactCommunication{}
 	err = json.Unmarshal(pRequest.Body, communication)
 	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
+		return nil, fmt.Errorf(`failed to unmarshal body into struct: %w`, err)
 	}
 
 	return communication, nil
 }
 
 func (cw *Site) SearchCompanyByName(name string) (*[]Company, error) {
-	pRequest := cw.NewRequest("/company/companies", "GET", nil)
-	pRequest.URLValues.Add("conditions", "name contains \""+name+"\"")
-	pRequest.URLValues.Add("pageSize", "40")
-	pRequest.URLValues.Add("fields", "id,name")	//	WARNING: there can be no space after the comma separating field names!
+	pRequest := cw.NewRequest(`/company/companies`, `GET`, nil)
+	pRequest.URLValues.Add(`conditions`, fmt.Sprintf(`name contains "%s"`, name))
+	pRequest.URLValues.Add(`pageSize`, `40`)
+	pRequest.URLValues.Add(`fields`, `id,name`)	//	WARNING: there can be no space after the comma separating field names!
 	err := pRequest.Do()
 	if err != nil {
-		return nil, fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		return nil, fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	companies := &[]Company{}
 	err = json.Unmarshal(pRequest.Body, companies)
 	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal body into struct: %s", err)
+		return nil, fmt.Errorf(`failed to unmarshal body into struct: %w`, err)
 	}
 
 	return companies, nil
@@ -801,9 +811,11 @@ Also for the three ByConditions() methods, the parameter should be one of:
 It would be nice if this SDK defined those string constants.
 */
 //GetCompanyCountByConditions returns the number of companies in ConnectWise matching the passed criteria
-func (cw *Site) GetCompanyCountByConditions(parameter, conditions string) (count int32, err error) {
-	pRequest := cw.NewRequest("/company/companies/count", "GET", nil)
-	pRequest.URLValues.Add(parameter, conditions)
+func (cw *Site) GetCompanyCountByConditions(mParams map[string]string) (count int32, err error) {
+	pRequest := cw.NewRequest(`/company/companies/count`, `GET`, nil)
+	for k,v := range mParams {
+		pRequest.URLValues.Add(k, v)
+	}
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
@@ -812,21 +824,30 @@ func (cw *Site) GetCompanyCountByConditions(parameter, conditions string) (count
 		if err = json.Unmarshal(pRequest.Body, pCount); nil == err {
 			count = pCount.Count
 		} else {
-			err = fmt.Errorf("failed to unmarshal body JSON into Count struct: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into Count struct: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
 }
 
 //	if not paging, pass 1 for the page parameter
-func (cw *Site) GetCompaniesByConditions(parameter, conditions string, page int) (xCompanies []Company, err error) {
-	pRequest := cw.NewRequest("/company/companies", "GET", nil)
-	pRequest.URLValues.Add(parameter, conditions)
-	pRequest.URLValues.Add("pageSize", "1000")
-	pRequest.URLValues.Add("page", strconv.Itoa(page))
+/*	Note this uses the older Navigable paging.
+	See https://developer.connectwise.com/Products/ConnectWise_PSA/Developer_Guide#Pagination
+
+	The newer forward-only paging is more efficient, but requires writing a KVP `pagination-type: forward-only`
+	to the request header, and reading the KVP having key=`Link` from the response header and parsing it's value
+	to get the value of the pageId query parameter for the next call.
+*/
+func (cw *Site) GetCompaniesByConditions(mParams map[string]string, page uint) (xCompanies []Company, err error) {
+	pRequest := cw.NewRequest(`/company/companies`, `GET`, nil)
+	for k,v := range mParams {
+		pRequest.URLValues.Add(k, v)
+	}
+	pRequest.URLValues.Add(`pageSize`, `1000`)
+	pRequest.URLValues.Add(`page`, strconv.FormatUint(uint64(page), 10))
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
@@ -837,21 +858,21 @@ func (cw *Site) GetCompaniesByConditions(parameter, conditions string, page int)
 		*/
 		xCompanies = make([]Company, 0, 1)
 		if err = json.Unmarshal(pRequest.Body, &xCompanies); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into slice of Company structs: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into slice of Company structs: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
 }
 
-func (cw *Site) GetCompanySitesByCompanyIDAndConditions(companyID int32, parameter, conditions string) (xCompanySites []CompanySite, err error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/sites", companyID), "GET", nil)
-	if 0 != len(conditions) {
-		pRequest.URLValues.Add(parameter, conditions)
+func (cw *Site) GetCompanySitesByCompanyIDAndConditions(companyID int32, mParams map[string]string) (xCompanySites []CompanySite, err error) {
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/companies/%d/sites`, companyID), `GET`, nil)
+	for k,v := range mParams {
+		pRequest.URLValues.Add(k, v)
 	}
-	pRequest.URLValues.Add("pageSize", "1000")
+	pRequest.URLValues.Add(`pageSize`, `1000`)
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
@@ -862,18 +883,20 @@ func (cw *Site) GetCompanySitesByCompanyIDAndConditions(companyID int32, paramet
 		*/
 		xCompanySites = make([]CompanySite, 0, 1)
 		if err = json.Unmarshal(pRequest.Body, &xCompanySites); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into slice of CompanySite structs: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into slice of CompanySite structs: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
 }
 
-func (cw *Site) GetContactsByConditions(parameter, conditions string) (xContacts []Contact, err error) {
-	pRequest := cw.NewRequest("/company/contacts", "GET", nil)
-	pRequest.URLValues.Add(parameter, conditions)
+func (cw *Site) GetContactsByConditions(mParams map[string]string) (xContacts []Contact, err error) {
+	pRequest := cw.NewRequest(`/company/contacts`, `GET`, nil)
+	for k,v := range mParams {
+		pRequest.URLValues.Add(k, v)
+	}
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
@@ -884,69 +907,69 @@ func (cw *Site) GetContactsByConditions(parameter, conditions string) (xContacts
 		*/
 		xContacts = make([]Contact, 0, 1)
 		if err = json.Unmarshal(pRequest.Body, &xContacts); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into slice of Contact structs: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into slice of Contact structs: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
 }
 
 func (cw *Site) GetCompanySiteByCompanyAndCompanySiteIDs(companyID int32, companySiteID int32) (pCompanySite *CompanySite, err error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/sites/%d", companyID, companySiteID), "GET", nil)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/companies/%d/sites/%d`, companyID, companySiteID), `GET`, nil)
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
 
 		pCompanySite = new(CompanySite)
 		if err = json.Unmarshal(pRequest.Body, pCompanySite); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into CompanySite struct: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into CompanySite struct: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
 }
 
 func (cw *Site) NewCompany(pCompanyIn *Company) (pCompanyOut *Company, err error) {
-	//func Marshal(v interface{}) ([]byte, error)
+	//func Marshal(v any) ([]byte, error)
 	var xBytes []byte
 	if xBytes, err = json.Marshal(pCompanyIn); nil == err {
 //		fmt.Println(string(xBytes))	//	DEBUG
 
-		pRequest := cw.NewRequest("/company/companies", "POST", xBytes)
+		pRequest := cw.NewRequest(`/company/companies`, `POST`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pCompanyOut = new(Company)
 			if err = json.Unmarshal(pRequest.Body, pCompanyOut); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into Company struct: %v", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into Company struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		err = fmt.Errorf("failed to marshal Company struct to JSON: %v", err)
+		err = fmt.Errorf(`failed to marshal Company struct to JSON: %w`, err)
 	}
 
 	return
 }
 
 func (cw *Site) NewCompanySite(companyID int32, pSiteIn *CompanySite) (pSiteOut *CompanySite, err error) {
-	//func Marshal(v interface{}) ([]byte, error)
+	//func Marshal(v any) ([]byte, error)
 	var xBytes []byte
 	if xBytes, err = json.Marshal(pSiteIn); nil == err {
-		pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/sites", companyID), "POST", xBytes)
+		pRequest := cw.NewRequest(fmt.Sprintf(`/company/companies/%d/sites`, companyID), `POST`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pSiteOut = new(CompanySite)
 			if err = json.Unmarshal(pRequest.Body, pSiteOut); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into CompanySite struct: %v", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into CompanySite struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		err = fmt.Errorf("failed to marshal CompanySite struct to JSON: %v", err)
+		err = fmt.Errorf(`failed to marshal CompanySite struct to JSON: %w`, err)
 	}
 
 	return
@@ -955,17 +978,17 @@ func (cw *Site) NewCompanySite(companyID int32, pSiteIn *CompanySite) (pSiteOut 
 func (cw *Site) PatchCompany(companyID int32, xPatches []PatchString) (pCompany *Company, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(&xPatches); nil == err {
-		pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d", companyID), "PATCH", xBytes)
+		pRequest := cw.NewRequest(fmt.Sprintf(`/company/companies/%d`, companyID), `PATCH`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pCompany = new(Company)
 			if err = json.Unmarshal(pRequest.Body, pCompany); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into Company struct: %s", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into Company struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		return nil, fmt.Errorf("failed to marshal patch slice to JSON: %s", err)
+		return nil, fmt.Errorf(`failed to marshal patch slice to JSON: %w`, err)
 	}
 
 	return
@@ -974,17 +997,17 @@ func (cw *Site) PatchCompany(companyID int32, xPatches []PatchString) (pCompany 
 func (cw *Site) PatchCompanySite(companyID int32, companySiteID int32, xPatches []PatchString) (pCompanySite *CompanySite, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(&xPatches); nil == err {
-		pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/sites/%d", companyID, companySiteID), "PATCH", xBytes)
+		pRequest := cw.NewRequest(fmt.Sprintf(`/company/companies/%d/sites/%d`, companyID, companySiteID), `PATCH`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pCompanySite = new(CompanySite)
 			if err = json.Unmarshal(pRequest.Body, pCompanySite); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into CompanySite struct: %s", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into CompanySite struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		return nil, fmt.Errorf("failed to marshal patch slice to JSON: %s", err)
+		return nil, fmt.Errorf(`failed to marshal patch slice to JSON: %w`, err)
 	}
 
 	return
@@ -993,17 +1016,17 @@ func (cw *Site) PatchCompanySite(companyID int32, companySiteID int32, xPatches 
 func (cw *Site) PatchContact(contactID int32, xPatches []PatchString) (pContact *Contact, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(&xPatches); nil == err {
-		pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d", contactID), "PATCH", xBytes)
+		pRequest := cw.NewRequest(fmt.Sprintf(`/company/contacts/%d`, contactID), `PATCH`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pContact = new(Contact)
 			if err = json.Unmarshal(pRequest.Body, pContact); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into Contact struct: %s", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into Contact struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		return nil, fmt.Errorf("failed to marshal patch slice to JSON: %s", err)
+		return nil, fmt.Errorf(`failed to marshal patch slice to JSON: %w`, err)
 	}
 
 	return
@@ -1012,17 +1035,17 @@ func (cw *Site) PatchContact(contactID int32, xPatches []PatchString) (pContact 
 func (cw *Site) PatchContactCommunication(contactID, communicationID int32, xPatches []PatchString) (pContactCommunication *ContactCommunication, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(&xPatches); nil == err {
-		pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d/communications/%d", contactID, communicationID), "PATCH", xBytes)
+		pRequest := cw.NewRequest(fmt.Sprintf(`/company/contacts/%d/communications/%d`, contactID, communicationID), `PATCH`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pContactCommunication = new(ContactCommunication)
 			if err = json.Unmarshal(pRequest.Body, pContactCommunication); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into ContactCommunication struct: %s", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into ContactCommunication struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		return nil, fmt.Errorf("failed to marshal patch slice to JSON: %s", err)
+		return nil, fmt.Errorf(`failed to marshal patch slice to JSON: %w`, err)
 	}
 
 	return
@@ -1031,35 +1054,35 @@ func (cw *Site) PatchContactCommunication(contactID, communicationID int32, xPat
 func (cw *Site) PatchContactNote(contactID, moteID int32, xPatches []PatchString) (pContactNote *TContactNote, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(&xPatches); nil == err {
-		pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d/notes/%d", contactID, moteID), "PATCH", xBytes)
+		pRequest := cw.NewRequest(fmt.Sprintf(`/company/contacts/%d/notes/%d`, contactID, moteID), `PATCH`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pContactNote = new(TContactNote)
 			if err = json.Unmarshal(pRequest.Body, pContactNote); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into ContactNote struct: %s", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into ContactNote struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		return nil, fmt.Errorf("failed to marshal patch slice to JSON: %s", err)
+		return nil, fmt.Errorf(`failed to marshal patch slice to JSON: %w`, err)
 	}
 
 	return
 }
 
 func (cw *Site) DeleteContactCommunication(contactID, communicationItemID int32) (err error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d/communications/%d", contactID, communicationItemID), "DELETE", nil)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/contacts/%d/communications/%d`, contactID, communicationItemID), `DELETE`, nil)
 	if err = pRequest.Do(); nil != err {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
 }
 
 func (cw *Site) DeleteContactNote(contactID, noteID int32) (err error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d/notes/%d", contactID, noteID), "DELETE", nil)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/contacts/%d/notes/%d`, contactID, noteID), `DELETE`, nil)
 	if err = pRequest.Do(); nil != err {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
@@ -1068,18 +1091,18 @@ func (cw *Site) DeleteContactNote(contactID, noteID int32) (err error) {
 //	for GETing/POSTING preliminary objects referenced by Company, CompanySite, Contact
 //\\//	Company init
 func (cw *Site) GetCompanyNoteTypesByConditions(conditions string) (xNoteTypes []TCompanyNoteType, err error) {
-	pRequest := cw.NewRequest("/company/noteTypes", "GET", nil)
-	pRequest.URLValues.Add("conditions", conditions)
+	pRequest := cw.NewRequest(`/company/noteTypes`, `GET`, nil)
+	pRequest.URLValues.Add(`conditions`, conditions)
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
 
 		xNoteTypes = make([]TCompanyNoteType, 0, 1)
 		if err = json.Unmarshal(pRequest.Body, &xNoteTypes); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into slice of CompanyNoteType structs: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into slice of CompanyNoteType structs: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
@@ -1088,17 +1111,17 @@ func (cw *Site) GetCompanyNoteTypesByConditions(conditions string) (xNoteTypes [
 func (cw *Site) NewCompanyNoteType(pNoteTypeIn *TCompanyNoteType) (pNoteTypeOut *TCompanyNoteType, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(pNoteTypeIn); nil == err {
-		pRequest := cw.NewRequest("/company/noteTypes", "POST", xBytes)
+		pRequest := cw.NewRequest(`/company/noteTypes`, `POST`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pNoteTypeOut = new(TCompanyNoteType)
 			if err = json.Unmarshal(pRequest.Body, pNoteTypeOut); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into CompanyNoteType struct: %v", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into CompanyNoteType struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		err = fmt.Errorf("failed to marshal CompanyNoteType struct to JSON: %v", err)
+		err = fmt.Errorf(`failed to marshal CompanyNoteType struct to JSON: %w`, err)
 	}
 
 	return
@@ -1106,18 +1129,18 @@ func (cw *Site) NewCompanyNoteType(pNoteTypeIn *TCompanyNoteType) (pNoteTypeOut 
 
 //\\//	Company prelim
 func (cw *Site) GetCompanyTypesByConditions(conditions string) (xCompanyTypes []TCompanyType, err error) {
-	pRequest := cw.NewRequest("/company/companies/types", "GET", nil)
-	pRequest.URLValues.Add("conditions", conditions)
+	pRequest := cw.NewRequest(`/company/companies/types`, `GET`, nil)
+	pRequest.URLValues.Add(`conditions`, conditions)
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
 
 		xCompanyTypes = make([]TCompanyType, 0, 1)
 		if err = json.Unmarshal(pRequest.Body, &xCompanyTypes); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into slice of CompanyType structs: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into slice of CompanyType structs: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
@@ -1126,35 +1149,35 @@ func (cw *Site) GetCompanyTypesByConditions(conditions string) (xCompanyTypes []
 func (cw *Site) NewCompanyType(pCompanyTypeIn *TCompanyType) (pCompanyTypeOut *TCompanyType, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(pCompanyTypeIn); nil == err {
-		pRequest := cw.NewRequest("/company/companies/types", "POST", xBytes)
+		pRequest := cw.NewRequest(`/company/companies/types`, `POST`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pCompanyTypeOut = new(TCompanyType)
 			if err = json.Unmarshal(pRequest.Body, pCompanyTypeOut); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into CompanyType struct: %v", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into CompanyType struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		err = fmt.Errorf("failed to marshal CompanyType struct to JSON: %v", err)
+		err = fmt.Errorf(`failed to marshal CompanyType struct to JSON: %w`, err)
 	}
 
 	return
 }
 
 func (cw *Site) GetMarketDescriptionsByConditions(conditions string) (xMarketDescriptions []TMarketDescription, err error) {
-	pRequest := cw.NewRequest("/company/marketDescriptions", "GET", nil)
-	pRequest.URLValues.Add("conditions", conditions)
+	pRequest := cw.NewRequest(`/company/marketDescriptions`, `GET`, nil)
+	pRequest.URLValues.Add(`conditions`, conditions)
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
 
 		xMarketDescriptions = make([]TMarketDescription, 0, 1)
 		if err = json.Unmarshal(pRequest.Body, &xMarketDescriptions); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into slice of MarketDescription structs: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into slice of MarketDescription structs: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
@@ -1163,44 +1186,44 @@ func (cw *Site) GetMarketDescriptionsByConditions(conditions string) (xMarketDes
 func (cw *Site) NewMarketDescription(pMarketDescriptionIn *TMarketDescription) (pMarketDescriptionOut *TMarketDescription, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(pMarketDescriptionIn); nil == err {
-		pRequest := cw.NewRequest("/company/marketDescriptions", "POST", xBytes)
+		pRequest := cw.NewRequest(`/company/marketDescriptions`, `POST`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pMarketDescriptionOut = new(TMarketDescription)
 			if err = json.Unmarshal(pRequest.Body, pMarketDescriptionOut); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into MarketDescription struct: %v", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into MarketDescription struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		err = fmt.Errorf("failed to marshal MarketDescription struct to JSON: %v", err)
+		err = fmt.Errorf(`failed to marshal MarketDescription struct to JSON: %w`, err)
 	}
 
 	return
 }
 
 func (cw *Site) DeleteMarketDescription(id int32) (err error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/marketDescriptions/%d", id), "DELETE", nil)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/marketDescriptions/%d`, id), `DELETE`, nil)
 	if err = pRequest.Do(); nil != err {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
 }
 
 func (cw *Site) GetStatesByConditions(conditions string) (xStates []TState, err error) {
-	pRequest := cw.NewRequest("/company/states", "GET", nil)
-	pRequest.URLValues.Add("conditions", conditions)
+	pRequest := cw.NewRequest(`/company/states`, `GET`, nil)
+	pRequest.URLValues.Add(`conditions`, conditions)
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
 
 		xStates = make([]TState, 0, 1)
 		if err = json.Unmarshal(pRequest.Body, &xStates); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into slice of State structs: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into slice of State structs: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
@@ -1209,35 +1232,35 @@ func (cw *Site) GetStatesByConditions(conditions string) (xStates []TState, err 
 func (cw *Site) NewState(pStateIn *TState) (pStateOut *TState, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(pStateIn); nil == err {
-		pRequest := cw.NewRequest("/company/states", "POST", xBytes)
+		pRequest := cw.NewRequest(`/company/states`, `POST`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pStateOut = new(TState)
 			if err = json.Unmarshal(pRequest.Body, pStateOut); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into State struct: %v", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into State struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		err = fmt.Errorf("failed to marshal State struct to JSON: %v", err)
+		err = fmt.Errorf(`failed to marshal State struct to JSON: %w`, err)
 	}
 
 	return
 }
 
 func (cw *Site) GetCountriesByConditions(conditions string) (xCountries []TCountry, err error) {
-	pRequest := cw.NewRequest("/company/countries", "GET", nil)
-	pRequest.URLValues.Add("conditions", conditions)
+	pRequest := cw.NewRequest(`/company/countries`, `GET`, nil)
+	pRequest.URLValues.Add(`conditions`, conditions)
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
 
 		xCountries = make([]TCountry, 0, 1)
 		if err = json.Unmarshal(pRequest.Body, &xCountries); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into slice of Country structs: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into slice of Country structs: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
@@ -1246,35 +1269,35 @@ func (cw *Site) GetCountriesByConditions(conditions string) (xCountries []TCount
 func (cw *Site) NewCountry(pCountryIn *TCountry) (pCountryOut *TCountry, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(pCountryIn); nil == err {
-		pRequest := cw.NewRequest("/company/countries", "POST", xBytes)
+		pRequest := cw.NewRequest(`/company/countries`, `POST`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pCountryOut = new(TCountry)
 			if err = json.Unmarshal(pRequest.Body, pCountryOut); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into Country struct: %v", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into Country struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		err = fmt.Errorf("failed to marshal Country struct to JSON: %v", err)
+		err = fmt.Errorf(`failed to marshal Country struct to JSON: %w`, err)
 	}
 
 	return
 }
 
 func (cw *Site) GetCurrenciesByConditions(conditions string) (xCurrencies []TCurrency, err error) {
-	pRequest := cw.NewRequest("/finance/currencies", "GET", nil)
-	pRequest.URLValues.Add("conditions", conditions)
+	pRequest := cw.NewRequest(`/finance/currencies`, `GET`, nil)
+	pRequest.URLValues.Add(`conditions`, conditions)
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
 
 		xCurrencies = make([]TCurrency, 0, 1)
 		if err = json.Unmarshal(pRequest.Body, &xCurrencies); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into slice of Currency structs: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into slice of Currency structs: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
@@ -1282,18 +1305,18 @@ func (cw *Site) GetCurrenciesByConditions(conditions string) (xCurrencies []TCur
 
 //\\//	Contact init
 func (cw *Site) GetCommunicationTypesByConditions(conditions string) (xCommunicationTypes []TCommunicationType, err error) {
-	pRequest := cw.NewRequest("/company/communicationTypes", "GET", nil)
-	pRequest.URLValues.Add("conditions", conditions)
+	pRequest := cw.NewRequest(`/company/communicationTypes`, `GET`, nil)
+	pRequest.URLValues.Add(`conditions`, conditions)
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
 
 		xCommunicationTypes = make([]TCommunicationType, 0, 1)
 		if err = json.Unmarshal(pRequest.Body, &xCommunicationTypes); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into slice of CommunicationType structs: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into slice of CommunicationType structs: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
@@ -1301,18 +1324,18 @@ func (cw *Site) GetCommunicationTypesByConditions(conditions string) (xCommunica
 
 //\\//	Contact prelim
 func (cw *Site) GetContactDepartmentsByConditions(conditions string) (xDepartments []TContactDepartment, err error) {
-	pRequest := cw.NewRequest("/company/contacts/departments", "GET", nil)
-	pRequest.URLValues.Add("conditions", conditions)
+	pRequest := cw.NewRequest(`/company/contacts/departments`, `GET`, nil)
+	pRequest.URLValues.Add(`conditions`, conditions)
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
 
 		xDepartments = make([]TContactDepartment, 0, 1)
 		if err = json.Unmarshal(pRequest.Body, &xDepartments); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into slice of ContactDepartment structs: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into slice of ContactDepartment structs: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
@@ -1321,17 +1344,17 @@ func (cw *Site) GetContactDepartmentsByConditions(conditions string) (xDepartmen
 func (cw *Site) NewContactDepartment(pDepartmentIn *TContactDepartment) (pDepartmentOut *TContactDepartment, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(pDepartmentIn); nil == err {
-		pRequest := cw.NewRequest("/company/contacts/departments", "POST", xBytes)
+		pRequest := cw.NewRequest(`/company/contacts/departments`, `POST`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pDepartmentOut = new(TContactDepartment)
 			if err = json.Unmarshal(pRequest.Body, pDepartmentOut); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into ContactDepartment struct: %v", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into ContactDepartment struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		err = fmt.Errorf("failed to marshal ContactDepartment struct to JSON: %v", err)
+		err = fmt.Errorf(`failed to marshal ContactDepartment struct to JSON: %w`, err)
 	}
 
 	return
@@ -1340,17 +1363,17 @@ func (cw *Site) NewContactDepartment(pDepartmentIn *TContactDepartment) (pDepart
 func (cw *Site) NewContactNote(contactID int32, pNoteIn *TContactNote) (pNoteOut *TContactNote, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(pNoteIn); nil == err {
-		pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d/notes", contactID), "POST", xBytes)
+		pRequest := cw.NewRequest(fmt.Sprintf(`/company/contacts/%d/notes`, contactID), `POST`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pNoteOut = new(TContactNote)
 			if err = json.Unmarshal(pRequest.Body, pNoteOut); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into ContactNote struct: %v", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into ContactNote struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		err = fmt.Errorf("failed to marshal ContactNote struct to JSON: %v", err)
+		err = fmt.Errorf(`failed to marshal ContactNote struct to JSON: %w`, err)
 	}
 
 	return
@@ -1360,17 +1383,17 @@ func (cw *Site) NewContactNote(contactID int32, pNoteIn *TContactNote) (pNoteOut
 func (cw *Site) NewContactCommunication(contactID int32, pCCIn *ContactCommunication) (pCCOut *ContactCommunication, err error) {
 	var xBytes []byte
 	if xBytes, err = json.Marshal(pCCIn); nil == err {
-		pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d/communications", contactID), "POST", xBytes)
+		pRequest := cw.NewRequest(fmt.Sprintf(`/company/contacts/%d/communications`, contactID), `POST`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pCCOut = new(ContactCommunication)
 			if err = json.Unmarshal(pRequest.Body, pCCOut); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into ContactCommunication struct: %v", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into ContactCommunication struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		err = fmt.Errorf("failed to marshal ContactCommunication struct to JSON: %v", err)
+		err = fmt.Errorf(`failed to marshal ContactCommunication struct to JSON: %w`, err)
 	}
 
 	return
@@ -1382,90 +1405,94 @@ func (cw *Site) NewCompanyTypeAssociation(pInput *TCompanyTypeAssociation) (pOut
 	if xBytes, err = json.Marshal(pInput); nil == err {
 //		fmt.Println(string(xBytes))	//	DEBUG
 
-		pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/typeAssociations", pInput.Company.ID), "POST", xBytes)
+		pRequest := cw.NewRequest(fmt.Sprintf(`/company/companies/%d/typeAssociations`, pInput.Company.ID), `POST`, xBytes)
 		if err = pRequest.Do(); nil == err {
 			pOutput = new(TCompanyTypeAssociation)
 			if err = json.Unmarshal(pRequest.Body, pOutput); nil != err {
-				err = fmt.Errorf("failed to unmarshal body JSON into CompanyTypeAssociation struct: %v", err)
+				err = fmt.Errorf(`failed to unmarshal body JSON into CompanyTypeAssociation struct: %w`, err)
 			}
 		} else {
-			err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+			err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 		}
 	} else {
-		err = fmt.Errorf("failed to marshal CompanyTypeAssociation struct to JSON: %v", err)
+		err = fmt.Errorf(`failed to marshal CompanyTypeAssociation struct to JSON: %w`, err)
 	}
 
 	return
 }
 
 
-func (cw *Site) GetContactNotesByContactIDAndConditions(contactID int32, parameter, conditions string) (xNotes []TContactNote, err error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d/notes", contactID), "GET", nil)
-	pRequest.URLValues.Add(parameter, conditions)
+func (cw *Site) GetContactNotesByContactIDAndConditions(contactID int32, mParams map[string]string) (xNotes []TContactNote, err error) {
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/contacts/%d/notes`, contactID), `GET`, nil)
+	for k,v := range mParams {
+		pRequest.URLValues.Add(k, v)
+	}
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
 
 		xNotes = make([]TContactNote, 0, 1)
 		if err = json.Unmarshal(pRequest.Body, &xNotes); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into slice of ContactNote structs: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into slice of ContactNote structs: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
 }
 
 func (cw *Site) GetContactNoteByContactAndNoteIDs(contactID, noteID int32) (pNote *TContactNote, err error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/contacts/%d/notes/%d", contactID, noteID), "GET", nil)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/contacts/%d/notes/%d`, contactID, noteID), `GET`, nil)
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
 
 		pNote = new(TContactNote)
 		if err = json.Unmarshal(pRequest.Body, pNote); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into ContactNote struct: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into ContactNote struct: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
 }
 
 
-func (cw *Site) GetUserDefinedFieldsByConditions(parameter, conditions string) (xUserDefinedFields []TUserDefinedField, err error) {
-	pRequest := cw.NewRequest("/system/userDefinedFields", "GET", nil)
-	pRequest.URLValues.Add(parameter, conditions)
+func (cw *Site) GetUserDefinedFieldsByConditions(mParams map[string]string) (xUserDefinedFields []TUserDefinedField, err error) {
+	pRequest := cw.NewRequest(`/system/userDefinedFields`, `GET`, nil)
+	for k,v := range mParams {
+		pRequest.URLValues.Add(k, v)
+	}
 
 	if err = pRequest.Do(); nil == err {
 //		fmt.Println(string(pRequest.Body))	//	DEBUG
 
 		xUserDefinedFields = make([]TUserDefinedField, 0, 1)
 		if err = json.Unmarshal(pRequest.Body, &xUserDefinedFields); nil != err {
-			err = fmt.Errorf("failed to unmarshal body JSON into slice of UserDefinedField structs: %v", err)
+			err = fmt.Errorf(`failed to unmarshal body JSON into slice of UserDefinedField structs: %w`, err)
 		}
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
 }
 
 func (cw *Site) DeleteCompany(companyID int32) (err error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d", companyID), "DELETE", nil)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/companies/%d`, companyID), `DELETE`, nil)
 	if err = pRequest.Do(); nil != err {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
 }
 
 func (cw *Site) DeleteCompanySite(companyID, companySiteID int32) (err error) {
-	pRequest := cw.NewRequest(fmt.Sprintf("/company/companies/%d/sites/%d", companyID, companySiteID), "DELETE", nil)
+	pRequest := cw.NewRequest(fmt.Sprintf(`/company/companies/%d/sites/%d`, companyID, companySiteID), `DELETE`, nil)
 	if err = pRequest.Do(); nil != err {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return
@@ -1474,16 +1501,16 @@ func (cw *Site) DeleteCompanySite(companyID, companySiteID int32) (err error) {
 
 //	utility function
 
-func (cw *Site) GetJsonFromEndpoint(endpoint, parameter, conditions string) (err error) {
-	pRequest := cw.NewRequest(endpoint, "GET", nil)
-	if !(0 == len(parameter) || 0 == len(conditions)) {
-		pRequest.URLValues.Add(parameter, conditions)
+func (cw *Site) GetJsonFromEndpoint(endpoint string, mParams map[string]string) (err error) {
+	pRequest := cw.NewRequest(endpoint, `GET`, nil)
+	for k,v := range mParams {
+		pRequest.URLValues.Add(k, v)
 	}
 
 	if err = pRequest.Do(); nil == err {
 		fmt.Println(string(pRequest.Body))
 	} else {
-		err = fmt.Errorf("request failed for %s %s: %v", pRequest.Method, pRequest.RestAction, err)
+		err = fmt.Errorf(`request failed for %s %s: %w`, pRequest.Method, pRequest.RestAction, err)
 	}
 
 	return

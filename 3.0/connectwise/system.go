@@ -33,14 +33,14 @@ type Member struct {
 		Info struct {
 			ReportCardHref string `json:"reportCard_href"`
 		} `json:"_info"`
-	} `json:"reportCard,omitempty"`
+	} `json:"reportCard"`
 	LicenseClass      string `json:"licenseClass"`
 	DisableOnlineFlag bool   `json:"disableOnlineFlag"`
 	EnableMobileFlag  bool   `json:"enableMobileFlag,omitempty"`
 	Type              struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
-	} `json:"type,omitempty"`
+	} `json:"type"`
 	EmployeeIdentifer string `json:"employeeIdentifer,omitempty"`
 	TimeZone          struct {
 		ID   int    `json:"id"`
@@ -48,14 +48,14 @@ type Member struct {
 		Info struct {
 			TimeZoneSetupHref string `json:"timeZoneSetup_href"`
 		} `json:"_info"`
-	} `json:"timeZone,omitempty"`
+	} `json:"timeZone"`
 	Country struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
 		Info struct {
 			CountryHref string `json:"country_href"`
 		} `json:"_info"`
-	} `json:"country,omitempty"`
+	} `json:"country"`
 	ServiceBoardTeamIds []int  `json:"serviceBoardTeamIds"`
 	EnableMobileGpsFlag bool   `json:"enableMobileGpsFlag"`
 	InactiveFlag        bool   `json:"inactiveFlag"`
@@ -68,7 +68,7 @@ type Member struct {
 			DocumentHref         string `json:"document_href"`
 			DocumentDownloadHref string `json:"documentDownload_href"`
 		} `json:"_info"`
-	} `json:"photo,omitempty"`
+	} `json:"photo"`
 	OfficeEmail     string `json:"officeEmail,omitempty"`
 	OfficePhone     string `json:"officePhone,omitempty"`
 	OfficeExtension string `json:"officeExtension,omitempty"`
@@ -81,7 +81,7 @@ type Member struct {
 	SecurityRole    struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
-	} `json:"securityRole,omitempty"`
+	} `json:"securityRole"`
 	AdminFlag      bool `json:"adminFlag"`
 	StructureLevel struct {
 		ID   int    `json:"id"`
@@ -102,7 +102,7 @@ type Member struct {
 		Info struct {
 			LocationHref string `json:"location_href"`
 		} `json:"_info"`
-	} `json:"defaultLocation,omitempty"`
+	} `json:"defaultLocation"`
 	DefaultDepartment struct {
 		ID         int    `json:"id"`
 		Identifier string `json:"identifier"`
@@ -110,7 +110,7 @@ type Member struct {
 		Info       struct {
 			DepartmentHref string `json:"department_href"`
 		} `json:"_info"`
-	} `json:"defaultDepartment,omitempty"`
+	} `json:"defaultDepartment"`
 	RestrictLocationFlag   bool `json:"restrictLocationFlag"`
 	RestrictDepartmentFlag bool `json:"restrictDepartmentFlag"`
 	WorkRole               struct {
@@ -119,14 +119,14 @@ type Member struct {
 		Info struct {
 			WorkRoleHref string `json:"workRole_href"`
 		} `json:"_info"`
-	} `json:"workRole,omitempty"`
+	} `json:"workRole"`
 	WorkType struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
 		Info struct {
 			WorkTypeHref string `json:"workType_href"`
 		} `json:"_info"`
-	} `json:"workType,omitempty"`
+	} `json:"workType"`
 	TimeApprover struct {
 		ID         int    `json:"id"`
 		Identifier string `json:"identifier"`
@@ -134,7 +134,7 @@ type Member struct {
 		Info       struct {
 			MemberHref string `json:"member_href"`
 		} `json:"_info"`
-	} `json:"timeApprover,omitempty"`
+	} `json:"timeApprover"`
 	ExpenseApprover struct {
 		ID         int    `json:"id"`
 		Identifier string `json:"identifier"`
@@ -142,7 +142,7 @@ type Member struct {
 		Info       struct {
 			MemberHref string `json:"member_href"`
 		} `json:"_info"`
-	} `json:"expenseApprover,omitempty"`
+	} `json:"expenseApprover"`
 	DailyCapacity                            float64 `json:"dailyCapacity,omitempty"`
 	HourlyCost                               float64 `json:"hourlyCost"`
 	IncludeInUtilizationReportingFlag        bool    `json:"includeInUtilizationReportingFlag"`
@@ -163,7 +163,7 @@ type Member struct {
 		Info struct {
 			LocationHref string `json:"location_href"`
 		} `json:"_info"`
-	} `json:"serviceDefaultLocation,omitempty"`
+	} `json:"serviceDefaultLocation"`
 	ServiceDefaultDepartment struct {
 		ID         int    `json:"id"`
 		Identifier string `json:"identifier"`
@@ -171,14 +171,14 @@ type Member struct {
 		Info       struct {
 			DepartmentHref string `json:"department_href"`
 		} `json:"_info"`
-	} `json:"serviceDefaultDepartment,omitempty"`
+	} `json:"serviceDefaultDepartment"`
 	ServiceDefaultBoard struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
 		Info struct {
 			BoardHref string `json:"board_href"`
 		} `json:"_info"`
-	} `json:"serviceDefaultBoard,omitempty"`
+	} `json:"serviceDefaultBoard"`
 	RestrictServiceDefaultLocationFlag   bool  `json:"restrictServiceDefaultLocationFlag"`
 	RestrictServiceDefaultDepartmentFlag bool  `json:"restrictServiceDefaultDepartmentFlag"`
 	ExcludedServiceBoardIds              []int `json:"excludedServiceBoardIds"`
@@ -188,7 +188,7 @@ type Member struct {
 		Info struct {
 			LocationHref string `json:"location_href"`
 		} `json:"_info"`
-	} `json:"projectDefaultLocation,omitempty"`
+	} `json:"projectDefaultLocation"`
 	ProjectDefaultDepartment struct {
 		ID         int    `json:"id"`
 		Identifier string `json:"identifier"`
@@ -196,17 +196,17 @@ type Member struct {
 		Info       struct {
 			DepartmentHref string `json:"department_href"`
 		} `json:"_info"`
-	} `json:"projectDefaultDepartment,omitempty"`
-	RestrictProjectDefaultLocationFlag   bool          `json:"restrictProjectDefaultLocationFlag"`
-	RestrictProjectDefaultDepartmentFlag bool          `json:"restrictProjectDefaultDepartmentFlag"`
-	ExcludedProjectBoardIds              []interface{} `json:"excludedProjectBoardIds"`
+	} `json:"projectDefaultDepartment"`
+	RestrictProjectDefaultLocationFlag   bool  `json:"restrictProjectDefaultLocationFlag"`
+	RestrictProjectDefaultDepartmentFlag bool  `json:"restrictProjectDefaultDepartmentFlag"`
+	ExcludedProjectBoardIds              []any `json:"excludedProjectBoardIds"`
 	ScheduleDefaultLocation              struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
 		Info struct {
 			LocationHref string `json:"location_href"`
 		} `json:"_info"`
-	} `json:"scheduleDefaultLocation,omitempty"`
+	} `json:"scheduleDefaultLocation"`
 	ScheduleDefaultDepartment struct {
 		ID         int    `json:"id"`
 		Identifier string `json:"identifier"`
@@ -214,7 +214,7 @@ type Member struct {
 		Info       struct {
 			DepartmentHref string `json:"department_href"`
 		} `json:"_info"`
-	} `json:"scheduleDefaultDepartment,omitempty"`
+	} `json:"scheduleDefaultDepartment"`
 	ScheduleCapacity               float64 `json:"scheduleCapacity,omitempty"`
 	RestrictScheduleFlag           bool    `json:"restrictScheduleFlag"`
 	HideMemberInDispatchPortalFlag bool    `json:"hideMemberInDispatchPortalFlag"`
@@ -224,7 +224,7 @@ type Member struct {
 		Info struct {
 			LocationHref string `json:"location_href"`
 		} `json:"_info"`
-	} `json:"salesDefaultLocation,omitempty"`
+	} `json:"salesDefaultLocation"`
 	RestrictDefaultSalesTerritoryFlag bool   `json:"restrictDefaultSalesTerritoryFlag"`
 	RestrictDefaultWarehouseFlag      bool   `json:"restrictDefaultWarehouseFlag"`
 	RestrictDefaultWarehouseBinFlag   bool   `json:"restrictDefaultWarehouseBinFlag"`
@@ -251,14 +251,14 @@ type Member struct {
 		Info struct {
 			BoardHref string `json:"board_href"`
 		} `json:"_info"`
-	} `json:"projectDefaultBoard,omitempty"`
+	} `json:"projectDefaultBoard"`
 	Calendar struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
 		Info struct {
 			CalendarHref string `json:"calendar_href"`
 		} `json:"_info"`
-	} `json:"calendar,omitempty"`
+	} `json:"calendar"`
 	HourlyRate        float64 `json:"hourlyRate,omitempty"`
 	LdapConfiguration struct {
 		ID     int    `json:"id"`
@@ -267,7 +267,7 @@ type Member struct {
 		Info   struct {
 			LdapConfigurationHref string `json:"ldapConfiguration_href"`
 		} `json:"_info"`
-	} `json:"ldapConfiguration,omitempty"`
+	} `json:"ldapConfiguration"`
 	LdapUserName string `json:"ldapUserName,omitempty"`
 }
 

@@ -45,20 +45,20 @@ type ScheduleEntry struct {
 		Info       struct {
 			MemberHref string `json:"member_href"`
 		} `json:"_info"`
-	} `json:"member,omitempty"`
-	DateStart time.Time `json:"dateStart,omitempty"`
-	DateEnd   time.Time `json:"dateEnd,omitempty"`
+	} `json:"member"`
+	DateStart time.Time `json:"dateStart"`
+	DateEnd   time.Time `json:"dateEnd"`
 	Reminder  struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
-	} `json:"reminder,omitempty"`
+	} `json:"reminder"`
 	Status struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
 		Info struct {
 			StatusHref string `json:"status_href"`
 		} `json:"_info"`
-	} `json:"status,omitempty"`
+	} `json:"status"`
 	Type struct {
 		ID         int    `json:"id"`
 		Identifier string `json:"identifier"`
