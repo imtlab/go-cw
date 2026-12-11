@@ -1,7 +1,7 @@
 package connectwise
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 )
 
@@ -54,8 +54,8 @@ type Agreement struct {
 	CoverSalesTax            bool    `json:"coverSalesTax"`
 	CarryOverUnused          bool    `json:"carryOverUnused"`
 	AllowOverruns            bool    `json:"allowOverruns"`
-	ExpiredDays              int     `json:"expiredDays,omitempty"`
-	Limit                    int     `json:"limit,omitempty"`
+	ExpiredDays              int     `json:"expiredDays,omitzero"`
+	Limit                    int     `json:"limit,omitzero"`
 	ExpireWhenZero           bool    `json:"expireWhenZero"`
 	ChargeToFirm             bool    `json:"chargeToFirm"`
 	EmployeeCompRate         string  `json:"employeeCompRate"`
@@ -67,7 +67,7 @@ type Agreement struct {
 	InvoicingCycle           string  `json:"invoicingCycle"`
 	BillAmount               float64 `json:"billAmount"`
 	Taxable                  bool    `json:"taxable"`
-	ProrateFirstBill         float64 `json:"prorateFirstBill,omitempty"`
+	ProrateFirstBill         float64 `json:"prorateFirstBill,omitzero"`
 	BillStartDate            string  `json:"billStartDate"`
 	TaxCodeID                int     `json:"taxCodeId"`
 	RestrictDownPayment      bool    `json:"restrictDownPayment"`
@@ -95,7 +95,7 @@ type Agreement struct {
 		UpdatedBy   string `json:"updatedBy"`
 	} `json:"_info"`
 	DateCancelled         string `json:"dateCancelled,omitempty"`
-	SLAID                 int    `json:"slaId,omitempty"`
+	SLAID                 int    `json:"slaId,omitzero"`
 	EmployeeCompNotExceed string `json:"employeeCompNotExceed,omitempty"`
 	BillToCompany         struct {
 		ID         int    `json:"id"`

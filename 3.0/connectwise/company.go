@@ -1,7 +1,7 @@
 package connectwise
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"strconv"
 	"time"
@@ -18,9 +18,11 @@ const (
 */
 
 /*	NOTE: Many of the occurrences of omitempty in the below json tags are flawed.
-	Specifically a struct type has no empty value so specifying ,omitempty for those fileds has no effect.
+	Specifically a struct type has no empty value so specifying omitempty for those fileds has no effect.
 	This can be solved if needed by specifying as the type a pointer to the struct.
 	In that case a nil pointer would be considered "empty".  -TY 2020-04-04
+	ADDENDUM 2026:
+		The omitzero tag (introduced in Go 1.24) solves this hassle.
 */
 // preliminary objects referenced in Company, CompanySite, Contacts
 type TCompanyType struct {
@@ -150,7 +152,7 @@ type TCountry struct {
 	*/
 }
 type tCountryReference struct {
-	ID		int32	`json:"id,omitempty"`	//	id			integer($int32)	nullable: true
+	ID		int32	`json:"id,omitzero"`	//	id			integer($int32)	nullable: true
 											//	identifier	string
 	Name	string	`json:"name"`			//	name		string
 	Info	struct {
@@ -168,7 +170,7 @@ type TState struct {
 */
 }
 type tStateReference struct {
-	ID			int32	`json:"id,omitempty"`	//	id			integer($int32) nullable: true
+	ID			int32	`json:"id,omitzero"`	//	id			integer($int32) nullable: true
 	Identifier	string	`json:"identifier"`		//	identifier	string
 	Name		string	`json:"name"`			//	name		string
 /*	Info		struct {						//	_info		{...}
@@ -419,7 +421,7 @@ type CompanySite struct {
 	AddressFormat        string  `json:"addressFormat"`
 	PhoneNumber          string  `json:"phoneNumber"`
 	FaxNumber            string  `json:"faxNumber"`
-	TaxCodeID            int     `json:"taxCodeId,omitempty"`
+	TaxCodeID            int     `json:"taxCodeId,omitzero"`
 	ExpenseReimbursement float64 `json:"expenseReimbursement"`
 	PrimaryAddressFlag   bool    `json:"primaryAddressFlag"`
 	DefaultShippingFlag  bool    `json:"defaultShippingFlag"`
@@ -451,7 +453,7 @@ type CompanySite struct {
 //	CustomFields	[]TCustomFieldValue	`json:"customFields"`
 }
 type tSiteReference struct {
-	ID		int32	`json:"id,omitempty"`	//	id		integer($int32)	nullable: true
+	ID		int32	`json:"id,omitzero"`	//	id		integer($int32)	nullable: true
 	Name	string	`json:"name"`			//	name	string
 	Info	struct {						//	_info
 		SiteHref	string	`json:"site_href,omitempty"`
@@ -469,8 +471,8 @@ type Contact struct {
 	Title                  string `json:"title,omitempty"`
 	MarriedFlag            bool   `json:"marriedFlag"`
 	ChildrenFlag           bool   `json:"childrenFlag"`
-	PortalSecurityLevel    int    `json:"portalSecurityLevel,omitempty"`
-	DisablePortalLoginFlag bool   `json:"disablePortalLoginFlag,omitempty"`
+	PortalSecurityLevel    int    `json:"portalSecurityLevel,omitzero"`
+	DisablePortalLoginFlag bool   `json:"disablePortalLoginFlag,omitzero"`
 	UnsubscribeFlag        bool   `json:"unsubscribeFlag"`
 	MobileGUID             string `json:"mobileGuid"`
 	DefaultBillingFlag     bool   `json:"defaultBillingFlag"`
@@ -514,7 +516,7 @@ type Contact struct {
 
 type ContactCommunication struct {
 	ID					int32						`json:"id"`						//	id					integer($int32)
-	ContactID			int32						`json:"contactId,omitempty"`	//	contactId			integer($int32)	nullable: true
+	ContactID			int32						`json:"contactId,omitzero"`		//	contactId			integer($int32)	nullable: true
 	Type				tCommunicationTypeReference	`json:"type"`					//	type				CommunicationTypeReference
 	Value				string						`json:"value"`					//	value*				string			Max length: 250;
 	Extension			string						`json:"extension,omitempty"`	//	extension			string			Max length: 15;

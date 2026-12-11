@@ -1,7 +1,7 @@
 package connectwise
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"strconv"
 )
@@ -200,7 +200,7 @@ type Ticket struct {
 	ClosedFlag                 bool    `json:"closedFlag"`
 	DateEntered                string  `json:"dateEntered"`
 	EnteredBy                  string  `json:"enteredBy"`
-	ActualHours                float64 `json:"actualHours,omitempty"`
+	ActualHours                float64 `json:"actualHours,omitzero"`
 	Approved                   bool    `json:"approved"`
 	EstimatedExpenseCost       float64 `json:"estimatedExpenseCost"`
 	EstimatedExpenseRevenue    float64 `json:"estimatedExpenseRevenue"`
@@ -263,7 +263,7 @@ type Ticket struct {
 		Value string `json:"value"`
 	} `json:"customFields"`
 	RequiredDate string  `json:"requiredDate,omitempty"`
-	BudgetHours  float64 `json:"budgetHours,omitempty"`
+	BudgetHours  float64 `json:"budgetHours,omitzero"`
 	AddressLine2 string  `json:"addressLine2,omitempty"`
 	Contact      struct {
 		ID   int    `json:"id"`
@@ -440,8 +440,8 @@ type Board struct {
 		LastUpdated string `json:"lastUpdated"`
 		UpdatedBy   string `json:"updatedBy"`
 	} `json:"_info"`
-	ShowDependenciesFlag bool `json:"showDependenciesFlag,omitempty"`
-	ShowEstimatesFlag    bool `json:"showEstimatesFlag,omitempty"`
+	ShowDependenciesFlag bool `json:"showDependenciesFlag,omitzero"`
+	ShowEstimatesFlag    bool `json:"showEstimatesFlag,omitzero"`
 	AutoCloseStatus      struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`

@@ -1,7 +1,7 @@
 package connectwise
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 )
 
@@ -36,7 +36,7 @@ type Member struct {
 	} `json:"reportCard"`
 	LicenseClass      string `json:"licenseClass"`
 	DisableOnlineFlag bool   `json:"disableOnlineFlag"`
-	EnableMobileFlag  bool   `json:"enableMobileFlag,omitempty"`
+	EnableMobileFlag  bool   `json:"enableMobileFlag,omitzero"`
 	Type              struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
@@ -143,7 +143,7 @@ type Member struct {
 			MemberHref string `json:"member_href"`
 		} `json:"_info"`
 	} `json:"expenseApprover"`
-	DailyCapacity                            float64 `json:"dailyCapacity,omitempty"`
+	DailyCapacity                            float64 `json:"dailyCapacity,omitzero"`
 	HourlyCost                               float64 `json:"hourlyCost"`
 	IncludeInUtilizationReportingFlag        bool    `json:"includeInUtilizationReportingFlag"`
 	RequireExpenseEntryFlag                  bool    `json:"requireExpenseEntryFlag"`
@@ -153,8 +153,8 @@ type Member struct {
 	EnterTimeAgainstCompanyFlag              bool    `json:"enterTimeAgainstCompanyFlag"`
 	AllowExpensesEnteredAgainstCompaniesFlag bool    `json:"allowExpensesEnteredAgainstCompaniesFlag"`
 	TimeReminderEmailFlag                    bool    `json:"timeReminderEmailFlag"`
-	DaysTolerance                            int     `json:"daysTolerance,omitempty"`
-	MinimumHours                             float64 `json:"minimumHours,omitempty"`
+	DaysTolerance                            int     `json:"daysTolerance,omitzero"`
+	MinimumHours                             float64 `json:"minimumHours,omitzero"`
 	TimeSheetStartDate                       string  `json:"timeSheetStartDate"`
 	HireDate                                 string  `json:"hireDate,omitempty"`
 	ServiceDefaultLocation                   struct {
@@ -215,7 +215,7 @@ type Member struct {
 			DepartmentHref string `json:"department_href"`
 		} `json:"_info"`
 	} `json:"scheduleDefaultDepartment"`
-	ScheduleCapacity               float64 `json:"scheduleCapacity,omitempty"`
+	ScheduleCapacity               float64 `json:"scheduleCapacity,omitzero"`
 	RestrictScheduleFlag           bool    `json:"restrictScheduleFlag"`
 	HideMemberInDispatchPortalFlag bool    `json:"hideMemberInDispatchPortalFlag"`
 	SalesDefaultLocation           struct {
@@ -244,7 +244,7 @@ type Member struct {
 	} `json:"_info"`
 	Notes               string  `json:"notes,omitempty"`
 	InactiveDate        string  `json:"inactiveDate,omitempty"`
-	BillableForecast    float64 `json:"billableForecast,omitempty"`
+	BillableForecast    float64 `json:"billableForecast,omitzero"`
 	ProjectDefaultBoard struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
@@ -259,7 +259,7 @@ type Member struct {
 			CalendarHref string `json:"calendar_href"`
 		} `json:"_info"`
 	} `json:"calendar"`
-	HourlyRate        float64 `json:"hourlyRate,omitempty"`
+	HourlyRate        float64 `json:"hourlyRate,omitzero"`
 	LdapConfiguration struct {
 		ID     int    `json:"id"`
 		Name   string `json:"name"`

@@ -1,15 +1,15 @@
 package connectwise
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 )
 
 //TimeEntry is a struct to hold the unmarshaled JSON data when making a call to the Time API
 type TimeEntry struct {
-	ID      int `json:"id,omitempty"`
+	ID      int `json:"id,omitzero"`
 	Company struct {
-		ID         int    `json:"id,omitempty"`
+		ID         int    `json:"id,omitzero"`
 		Identifier string `json:"identifier,omitempty"`
 		Name       string `json:"name,omitempty"`
 		Info       struct {
@@ -17,10 +17,10 @@ type TimeEntry struct {
 			MobileGUID  string `json:"mobileGuid,omitempty"`
 		} `json:"_info"`
 	} `json:"company"`
-	ChargeToID   int    `json:"chargeToId,omitempty"`
+	ChargeToID   int    `json:"chargeToId,omitzero"`
 	ChargeToType string `json:"chargeToType,omitempty"`
 	Member       struct {
-		ID         int    `json:"id,omitempty"`
+		ID         int    `json:"id,omitzero"`
 		Identifier string `json:"identifier,omitempty"`
 		Name       string `json:"name,omitempty"`
 		Info       struct {
@@ -28,17 +28,17 @@ type TimeEntry struct {
 			ImageHref  string `json:"image_href,omitempty"`
 		} `json:"_info"`
 	} `json:"member"`
-	LocationID     int `json:"locationId,omitempty"`
-	BusinessUnitID int `json:"businessUnitId,omitempty"`
+	LocationID     int `json:"locationId,omitzero"`
+	BusinessUnitID int `json:"businessUnitId,omitzero"`
 	WorkType       struct {
-		ID   int    `json:"id,omitempty"`
+		ID   int    `json:"id,omitzero"`
 		Name string `json:"name,omitempty"`
 		Info struct {
 			WorkTypeHref string `json:"workType_href,omitempty"`
 		} `json:"_info"`
 	} `json:"workType"`
 	WorkRole struct {
-		ID   int    `json:"id,omitempty"`
+		ID   int    `json:"id,omitzero"`
 		Name string `json:"name,omitempty"`
 		Info struct {
 			WorkRoleHref string `json:"workRole_href,omitempty"`
@@ -46,23 +46,23 @@ type TimeEntry struct {
 	} `json:"workRole"`
 	TimeStart                  string  `json:"timeStart,omitempty"`
 	TimeEnd                    string  `json:"timeEnd,omitempty"`
-	HoursDeduct                float64 `json:"hoursDeduct,omitempty"`
-	ActualHours                float64 `json:"actualHours,omitempty"`
+	HoursDeduct                float64 `json:"hoursDeduct,omitzero"`
+	ActualHours                float64 `json:"actualHours,omitzero"`
 	BillableOption             string  `json:"billableOption,omitempty"`
 	Notes                      string  `json:"notes,omitempty"`
-	AddToDetailDescriptionFlag bool    `json:"addToDetailDescriptionFlag,omitempty"`
-	AddToInternalAnalysisFlag  bool    `json:"addToInternalAnalysisFlag,omitempty"`
-	AddToResolutionFlag        bool    `json:"addToResolutionFlag,omitempty"`
-	EmailResourceFlag          bool    `json:"emailResourceFlag,omitempty"`
-	EmailContactFlag           bool    `json:"emailContactFlag,omitempty"`
-	EmailCcFlag                bool    `json:"emailCcFlag,omitempty"`
-	HoursBilled                float64 `json:"hoursBilled,omitempty"`
+	AddToDetailDescriptionFlag bool    `json:"addToDetailDescriptionFlag,omitzero"`
+	AddToInternalAnalysisFlag  bool    `json:"addToInternalAnalysisFlag,omitzero"`
+	AddToResolutionFlag        bool    `json:"addToResolutionFlag,omitzero"`
+	EmailResourceFlag          bool    `json:"emailResourceFlag,omitzero"`
+	EmailContactFlag           bool    `json:"emailContactFlag,omitzero"`
+	EmailCcFlag                bool    `json:"emailCcFlag,omitzero"`
+	HoursBilled                float64 `json:"hoursBilled,omitzero"`
 	EnteredBy                  string  `json:"enteredBy,omitempty"`
 	DateEntered                string  `json:"dateEntered,omitempty"`
 	MobileGUID                 string  `json:"mobileGuid,omitempty"`
-	HourlyRate                 float64 `json:"hourlyRate,omitempty"`
+	HourlyRate                 float64 `json:"hourlyRate,omitzero"`
 	TimeSheet                  struct {
-		ID   int    `json:"id,omitempty"`
+		ID   int    `json:"id,omitzero"`
 		Name string `json:"name,omitempty"`
 		Info struct {
 			TimeSheetHref string `json:"timeSheet_href,omitempty"`
@@ -81,60 +81,60 @@ type TimeEntry struct {
 		EntryMethod      string
 		NumberOfDecimals int
 		Value            string
-	} `json:",omitempty"`
+	} `json:",omitzero"`
 }
 
 //TimeEntryPost - We need a special struct for posting anything because Golang will not omit an empty struct, and CW doesn't like that.  FFS KEN THOMPSON
 type TimeEntryPost struct {
-	ID int `json:"id,omitempty"`
+	ID int `json:"id,omitzero"`
 	/*
 		Company struct {
-			ID         int    `json:"id,omitempty"`
+			ID         int    `json:"id,omitzero"`
 			Identifier string `json:"identifier,omitempty"`
 			Name       string `json:"name,omitempty"`
-		} `json:"company,omitempty"`*/
-	ChargeToID   int    `json:"chargeToId,omitempty"`
+		} `json:"company,omitzero"`*/
+	ChargeToID   int    `json:"chargeToId,omitzero"`
 	ChargeToType string `json:"chargeToType,omitempty"`
 	/*Member       struct {
-		ID         int    `json:"id,omitempty"`
+		ID         int    `json:"id,omitzero"`
 		Identifier string `json:"identifier,omitempty"`
 		Name       string `json:"name,omitempty"`
-	} `json:"member,omitempty"`
+	} `json:"member,omitzero"`
 	*/
-	LocationID     int `json:"locationId,omitempty"`
-	BusinessUnitID int `json:"businessUnitId,omitempty"`
+	LocationID     int `json:"locationId,omitzero"`
+	BusinessUnitID int `json:"businessUnitId,omitzero"`
 	/*	WorkType       struct {
-			ID   int    `json:"id,omitempty"`
+			ID   int    `json:"id,omitzero"`
 			Name string `json:"name,omitempty"`
 			Info struct {
 				WorkTypeHref string `json:"workType_href,omitempty"`
-			} `json:"_info,omitempty"`
-		} `json:"workType,omitempty"`
+			} `json:"_info,omitzero"`
+		} `json:"workType,omitzero"`
 	*/
 	TimeStart                  string  `json:"timeStart,omitempty"`
 	TimeEnd                    string  `json:"timeEnd,omitempty"`
-	HoursDeduct                float64 `json:"hoursDeduct,omitempty"`
-	ActualHours                float64 `json:"actualHours,omitempty"`
+	HoursDeduct                float64 `json:"hoursDeduct,omitzero"`
+	ActualHours                float64 `json:"actualHours,omitzero"`
 	BillableOption             string  `json:"billableOption,omitempty"`
 	Notes                      string  `json:"notes,omitempty"`
-	AddToDetailDescriptionFlag bool    `json:"addToDetailDescriptionFlag,omitempty"`
-	AddToInternalAnalysisFlag  bool    `json:"addToInternalAnalysisFlag,omitempty"`
-	AddToResolutionFlag        bool    `json:"addToResolutionFlag,omitempty"`
-	EmailResourceFlag          bool    `json:"emailResourceFlag,omitempty"`
-	EmailContactFlag           bool    `json:"emailContactFlag,omitempty"`
-	EmailCcFlag                bool    `json:"emailCcFlag,omitempty"`
-	HoursBilled                float64 `json:"hoursBilled,omitempty"`
+	AddToDetailDescriptionFlag bool    `json:"addToDetailDescriptionFlag,omitzero"`
+	AddToInternalAnalysisFlag  bool    `json:"addToInternalAnalysisFlag,omitzero"`
+	AddToResolutionFlag        bool    `json:"addToResolutionFlag,omitzero"`
+	EmailResourceFlag          bool    `json:"emailResourceFlag,omitzero"`
+	EmailContactFlag           bool    `json:"emailContactFlag,omitzero"`
+	EmailCcFlag                bool    `json:"emailCcFlag,omitzero"`
+	HoursBilled                float64 `json:"hoursBilled,omitzero"`
 	EnteredBy                  string  `json:"enteredBy,omitempty"`
 	DateEntered                string  `json:"dateEntered,omitempty"`
 	MobileGUID                 string  `json:"mobileGuid,omitempty"`
-	HourlyRate                 float64 `json:"hourlyRate,omitempty"`
+	HourlyRate                 float64 `json:"hourlyRate,omitzero"`
 	/*TimeSheet                  struct {
-		ID   int    `json:"id,omitempty"`
+		ID   int    `json:"id,omitzero"`
 		Name string `json:"name,omitempty"`
 		Info struct {
 			TimeSheetHref string `json:"timeSheet_href,omitempty"`
-		} `json:"_info,omitempty"`
-	} `json:"timeSheet,omitempty"`
+		} `json:"_info,omitzero"`
+	} `json:"timeSheet,omitzero"`
 	*/
 	Status string `json:"status,omitempty"`
 }
